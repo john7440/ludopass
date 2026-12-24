@@ -33,3 +33,16 @@ cd api
 ```
 
 L'API répond sur http://localhost:8080/actuator/health
+
+
+### Front
+
+Il faut Node 22, 24 ou 26 (L'API doit être lancée à côté !) :
+
+```
+cd front
+npm install
+npm start
+```
+
+L'application est sur http://localhost:4200
