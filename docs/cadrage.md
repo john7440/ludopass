@@ -1,8 +1,10 @@
-# Cadrage : ma ludothèque
+# Cadrage : LudoPass
 
 Version du 24 décembre 2026
 
 ## 1. Le besoin
+
+**LudoPass** est une ludothèque personnelle.
 
 Un joueur possède des jeux sur plusieurs plateformes et ne sait plus ce qu'il a, ce qu'il a commencé, ni ce qu'il a envie de faire ensuite.
 
@@ -61,17 +63,17 @@ Si une échéance ne tient pas, on réduit le périmètre avant de repousser la 
 | Colonne | Une carte y entre quand | Limite |
 | --- | --- | --- |
 | Backlog | l'idée est notée | |
-| À faire | l'issue est claire et dans la milestone en cours | |
-| En cours | la branche est créée | 2 cartes |
-| En revue | la pull request est ouverte | 2 cartes |
-| Terminé | la pull request est fusionnée | |
+| Todo | l'issue est claire et dans la milestone en cours | |
+| In Progress | la branche est créée | 2 cartes |
+| In Review | la pull request est ouverte | 2 cartes |
+| Done | la pull request est fusionnée | |
 
 ### Le parcours d'une issue
 
-1. Prendre la première carte de « À faire » et la passer en « En cours ».
+1. Prendre la première carte de « Todo » et la passer en « In Progress ».
 2. Créer la branche indiquée dans l'issue, depuis `main`.
 3. Faire de petits commits : `feat(library): add the status filter`.
-4. Ouvrir une pull request avec `Closes #12` dans la description.
+4. Ouvrir une pull request avec `Closes #12` dans la description, et passer la carte en « In Review ».
 5. Relire son propre code, attendre la CI verte, puis fusionner.
 
 ### Quand une issue est-elle terminée ?
