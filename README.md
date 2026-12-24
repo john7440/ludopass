@@ -22,4 +22,14 @@ En construction (La v1.0 est prévue pour le 31 janvier 2027)
 ## Lancer le projet
 
 Copier `.env.example` en `.env`, puis remplir les valeurs.
-Les commandes de démarrage seront ajoutées avec l'API et le front
+
+### API
+
+Il faut Java 21:
+
+```
+cd api
+./mvnw spring-boot:run
+```
+
+L'API répond sur http://localhost:8080/actuator/health
