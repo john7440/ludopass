@@ -1,0 +1,4 @@
+# Mêmes fins de ligne pour tous ; les scripts Linux doivent rester en LF
+* text=auto
+mvnw text eol=lf
+*.sh text eol=lf
