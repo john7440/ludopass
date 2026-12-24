@@ -1,1 +1,25 @@
-# ludopass
+# LudoPass
+
+Ma ludothèque de jeux vidéo : ranger ses jeux, suivre leur avancement et choisir le prochain
+
+## Où en est le projet
+
+En construction (La v1.0 est prévue pour le 31 janvier 2027)
+
+- [Tableau kanban](https://github.com/users/john7440/projects/2)
+- [Milestones](https://github.com/john7440/ludopass/milestones)
+- [Cadrage : besoin, périmètre et organisation](docs/cadrage.md)
+
+## Technologies
+
+| Partie | Choix |
+| --- | --- |
+| API | Spring Boot 4.2, Java 21 |
+| Front | Angular 22 |
+| Base de données | PostgreSQL, Flyway |
+| Livraison | Docker Compose, GitHub Actions |
+
+## Lancer le projet
+
+Copier `.env.example` en `.env`, puis remplir les valeurs.
+Les commandes de démarrage seront ajoutées avec l'API et le front
