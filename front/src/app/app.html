@@ -1,0 +1,30 @@
+<a
+  class="visually-hidden-focusable d-inline-block m-2 p-2"
+  href="#contenu"
+  (click)="$event.preventDefault(); contenu.focus()"
+  >Aller au contenu</a
+>
+
+<header class="navbar navbar-expand border-bottom">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/">LudoPass</a>
+    <nav aria-label="Navigation principale">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: true }"
+            >Accueil</a
+          >
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main #contenu id="contenu" class="container py-4" tabindex="-1">
+  <router-outlet />
+</main>

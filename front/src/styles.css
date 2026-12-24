@@ -1,0 +1,24 @@
+:root {
+  --ludo-accent: #0f766e;
+}
+
+.navbar-brand {
+  color: var(--ludo-accent);
+  font-weight: 700;
+}
+
+.navbar-nav .nav-link.active {
+  color: var(--ludo-accent);
+  font-weight: 600;
+}
+
+/* Le focus doit toujours se voir au clavier */
+:focus-visible {
+  outline: 3px solid var(--ludo-accent);
+  outline-offset: 2px;
+}
+
+/* <main> reçoit le focus par le lien d'évitement, sans cadre autour de la page */
+main:focus {
+  outline: none;
+}
