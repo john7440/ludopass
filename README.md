@@ -46,3 +46,19 @@ npm start
 ```
 
 L'application est sur http://localhost:4200
+
+
+## Lancer les tests
+
+```
+cd api
+./mvnw verify
+```
+
+```
+cd front
+npx prettier --check src
+npm test -- --watch=false
+```
+
+La **CI** lance ces **vérifications à chaque pull request**.
