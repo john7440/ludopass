@@ -23,6 +23,16 @@ En construction (La v1.0 est prévue pour le 31 janvier 2027)
 
 Copier `.env.example` en `.env`, puis remplir les valeurs.
 
+### Base de données
+
+Il faut Docker :
+
+```
+docker compose up -d db
+```
+
+Flyway crée les tables au démarrage de l'API.
+
 ### API
 
 Il faut Java 21:
@@ -49,6 +59,8 @@ L'application est sur http://localhost:4200
 
 
 ## Lancer les tests
+
+Docker doit être lancé : les tests de l'API démarrent leur propre PostgreSQL.
 
 ```
 cd api
