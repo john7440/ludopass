@@ -1,0 +1,22 @@
+# Base de données de dev : docker compose up -d db
+name: ludopass
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ludopass
+      POSTGRES_USER: ludopass
+      POSTGRES_PASSWORD: ${LUDOPASS_DB_PASSWORD:?à remplir dans le fichier .env}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "ludopass", "-d", "ludopass"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:
