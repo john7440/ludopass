@@ -1,0 +1,58 @@
+<h1 class="mb-4">Ajouter un jeu</h1>
+
+@if (failed()) {
+  <p class="alert alert-danger" role="alert">
+    Le jeu n'a pas été enregistré ! L'API est peut-être arrêtée, réessayez dans un instant
+  </p>
+}
+
+<form class="game-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <div class="mb-3">
+    <label class="form-label" for="title">Titre (obligatoire)</label>
+    <input
+      class="form-control"
+      id="title"
+      type="text"
+      formControlName="title"
+      required
+      autocomplete="off"
+      aria-describedby="title-error"
+      [class.is-invalid]="errorOf('title')"
+      [attr.aria-invalid]="!!errorOf('title')"
+    />
+    <p class="invalid-feedback" id="title-error">{{ errorOf('title') }}</p>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label" for="release-date">Date de sortie</label>
+    <input
+      class="form-control"
+      id="release-date"
+      type="date"
+      formControlName="releaseDate"
+      aria-describedby="release-date-error"
+      [class.is-invalid]="errorOf('releaseDate')"
+      [attr.aria-invalid]="!!errorOf('releaseDate')"
+    />
+    <p class="invalid-feedback" id="release-date-error">{{ errorOf('releaseDate') }}</p>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label" for="image-url">Adresse de l'image</label>
+    <input
+      class="form-control"
+      id="image-url"
+      type="url"
+      formControlName="imageUrl"
+      aria-describedby="image-url-error"
+      [class.is-invalid]="errorOf('imageUrl')"
+      [attr.aria-invalid]="!!errorOf('imageUrl')"
+    />
+    <p class="invalid-feedback" id="image-url-error">{{ errorOf('imageUrl') }}</p>
+  </div>
+
+  <button class="btn btn-accent" type="submit" [attr.aria-disabled]="saving()">
+    {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+  </button>
+  <a class="btn btn-link" routerLink="/">Annuler</a>
+</form>
