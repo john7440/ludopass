@@ -22,3 +22,25 @@
 main:focus {
   outline: none;
 }
+
+.btn-accent {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--ludo-accent);
+  --bs-btn-border-color: var(--ludo-accent);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #115e59;
+  --bs-btn-hover-border-color: #115e59;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #134e4a;
+  --bs-btn-active-border-color: #134e4a;
+}
+
+.game-cover {
+  width: 4rem;
+  height: 4rem;
+  object-fit: cover;
+}
+
+.game-form {
+  max-width: 36rem;
+}
