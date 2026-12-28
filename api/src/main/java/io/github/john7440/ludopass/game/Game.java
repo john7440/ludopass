@@ -28,4 +28,37 @@ public class Game {
 
     @Column(unique = true)
     private Integer rawgId;
+
+    protected Game() {
+        //Needed by JPA
+    }
+
+    public Game(String title, LocalDate releaseDate,String imageUrl){
+        this.title = title;
+        this.releaseDate = releaseDate;
+        this.imageUrl = imageUrl;
+    }
+
+    public void update(String title, LocalDate releaseDate, String imageUrl){
+        this.title = title;
+        this.releaseDate = releaseDate;
+        this.imageUrl = imageUrl;
+    }
+
+    //----------------------Getter-------------------
+    public Long getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public LocalDate getReleaseDate() {
+        return releaseDate;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
 }
