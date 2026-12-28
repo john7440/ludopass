@@ -1,2 +1,61 @@
-<h1>Ma ludothèque</h1>
-<p class="lead">Ranger ses jeux, suivre leur avancement et choisir le prochain</p>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <h1 #title class="mb-0" tabindex="-1">Ma ludothèque</h1>
+  <a class="btn btn-accent" routerLink="/jeux/ajouter">Ajouter un jeu</a>
+</div>
+
+@if (added) {
+  <p class="alert alert-success" role="status">« {{ added.addedTitle }} » a été ajouté</p>
+}
+
+@if (games.isLoading()) {
+  <p role="status">Chargement des jeux…</p>
+} @else if (games.error()) {
+  <div class="alert alert-danger" role="alert">
+    <p>Impossible de charger les jeux. L'API est peut-être arrêtée.</p>
+    <button class="btn btn-danger" type="button" (click)="games.reload()">Réessayer</button>
+  </div>
+} @else if (games.value(); as result) {
+  @if (result.page.totalElements === 0) {
+    <p>Aucun jeu pour l'instant. Ajoutez le premier !</p>
+  } @else {
+    <ul class="list-group">
+      @for (game of result.content; track game.id) {
+        <li class="list-group-item d-flex align-items-center gap-3">
+          @if (game.imageUrl) {
+            <img class="game-cover" [src]="game.imageUrl" alt="" loading="lazy" />
+          }
+          <div class="text-break">
+            <h2 class="h5 mb-0">{{ game.title }}</h2>
+            @if (game.releaseDate) {
+              <p class="mb-0 text-body-secondary">
+                Sorti le {{ game.releaseDate | date: 'd MMMM y' }}
+              </p>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+
+    @if (result.page.totalPages > 1) {
+      <nav class="d-flex align-items-center gap-3 mt-3" aria-label="Pages de la liste">
+        <button
+          class="btn btn-outline-secondary"
+          type="button"
+          [disabled]="page() === 0"
+          (click)="goTo(page() - 1, title)"
+        >
+          Précédent
+        </button>
+        <span>Page {{ page() + 1 }} sur {{ result.page.totalPages }}</span>
+        <button
+          class="btn btn-outline-secondary"
+          type="button"
+          [disabled]="page() + 1 >= result.page.totalPages"
+          (click)="goTo(page() + 1, title)"
+        >
+          Suivant
+        </button>
+      </nav>
+    }
+  }
+}
