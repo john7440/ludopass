@@ -44,6 +44,14 @@ cd api
 
 L'API répond sur http://localhost:8080/actuator/health
 
+| Requête | Effet |
+| --- | --- |
+| `GET /api/games?page=0&size=20` | Liste paginée, triée par titre |
+| `GET /api/games/{id}` | Un jeu |
+| `POST /api/games` | Ajoute un jeu |
+| `PUT /api/games/{id}` | Remplace un jeu |
+| `DELETE /api/games/{id}` | Supprime un jeu |
+
 
 ### Front
 
