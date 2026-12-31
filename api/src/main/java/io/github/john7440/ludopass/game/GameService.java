@@ -33,21 +33,6 @@ public class GameService {
         return GameResponse.from(gameRepository.save(game));
     }
 
-    /**
-     * No save needed: Hibernate writes the changes at the end of the transaction
-     */
-    @Transactional
-    public GameResponse update(Long id, GameRequest request) {
-        Game game = getGame(id);
-        game.update(request.title().trim(), request.releaseDate(), request.imageUrl());
-        return GameResponse.from(game);
-    }
-
-    @Transactional
-    public void delete(Long id) {
-        gameRepository.delete(getGame(id));
-    }
-
     private Game getGame(Long id) {
         return gameRepository.findById(id).orElseThrow(() -> new GameNotFoundException(id));
     }
