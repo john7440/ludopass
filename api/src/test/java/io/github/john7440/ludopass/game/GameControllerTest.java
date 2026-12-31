@@ -10,6 +10,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -18,11 +19,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 /**
  * Checks the game endpoints from the HTTP request to the database
  */
 @SpringBootTest
+@WithMockUser
 @Import(TestDatabaseConfiguration.class)
 @AutoConfigureMockMvc
 class GameControllerTest {
@@ -55,7 +58,7 @@ class GameControllerTest {
     @Test
     @DisplayName("POST - refuses a blank title")
     void create_ShouldRefuseBlankTitle() throws Exception {
-        mockMvc.perform(post("/api/games").contentType(MediaType.APPLICATION_JSON).content(json("   ")))
+        mockMvc.perform(post("/api/games").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json("   ")))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.errors.title").value("Le titre est obligatoire"));
@@ -67,7 +70,7 @@ class GameControllerTest {
     void create_ShouldLimitTitleLength() throws Exception {
         createGame("a".repeat(200));
 
-        mockMvc.perform(post("/api/games").contentType(MediaType.APPLICATION_JSON).content(json("a".repeat(201))))
+        mockMvc.perform(post("/api/games").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json("a".repeat(201))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.title").exists());
     }
@@ -102,7 +105,7 @@ class GameControllerTest {
     void update_ShouldSaveNewValues() throws Exception {
         String location = createGame("Celeste");
 
-        mockMvc.perform(put(location).contentType(MediaType.APPLICATION_JSON).content(json("Hades"))).andExpect(status().isOk());
+        mockMvc.perform(put(location).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json("Hades"))).andExpect(status().isOk());
         mockMvc.perform(get(location)).andExpect(jsonPath("$.title").value("Hades"));
     }
 
@@ -112,7 +115,7 @@ class GameControllerTest {
     void delete_ShouldRemoveGame() throws Exception {
         String location = createGame("Celeste");
 
-        mockMvc.perform(delete(location)).andExpect(status().isNoContent());
+        mockMvc.perform(delete(location).with(csrf())).andExpect(status().isNoContent());
 
         mockMvc.perform(get(location)).andExpect(status().isNotFound())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
@@ -120,7 +123,7 @@ class GameControllerTest {
 
     //---------------------------helpers------------------------------------
     private String createGame(String title) throws Exception {
-        return mockMvc.perform(post("/api/games").contentType(MediaType.APPLICATION_JSON).content(json(title)))
+        return mockMvc.perform(post("/api/games").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json(title)))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getHeader("Location");
     }
