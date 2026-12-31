@@ -2,6 +2,8 @@ package io.github.john7440.ludopass.common;
 
 import io.github.john7440.ludopass.game.GameNotFoundException;
 import io.github.john7440.ludopass.account.UsernameTakenException;
+import io.github.john7440.ludopass.library.AlreadyInLibraryException;
+import io.github.john7440.ludopass.library.LibraryEntryNotFoundException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -22,9 +24,17 @@ import java.util.Map;
 @RestControllerAdvice
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
-    @ExceptionHandler(GameNotFoundException.class)
-    public ProblemDetail handleGameNotFound(GameNotFoundException exception) {
+    @ExceptionHandler({GameNotFoundException.class, LibraryEntryNotFoundException.class})
+    public ProblemDetail handleNotFound(RuntimeException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    //---------------------------------------------------
+    @ExceptionHandler(AlreadyInLibraryException.class)
+    public ProblemDetail handleAlreadyInLibrary(AlreadyInLibraryException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+        problem.setProperty("errors", Map.of("platform", exception.getMessage()));
+        return problem;
     }
 
     //-----------------------------------------------
