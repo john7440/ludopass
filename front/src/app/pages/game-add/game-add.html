@@ -1,4 +1,4 @@
-<h1 class="mb-4">Ajouter un jeu</h1>
+<h1 class="mb-4">Ajouter un jeu au catalogue</h1>
 
 @if (failed()) {
   <p class="alert alert-danger" role="alert">
@@ -54,5 +54,5 @@
   <button class="btn btn-accent" type="submit" [attr.aria-disabled]="saving()">
     {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
   </button>
-  <a class="btn btn-link" routerLink="/">Annuler</a>
+  <a class="btn btn-link" routerLink="/catalogue">Annuler</a>
 </form>

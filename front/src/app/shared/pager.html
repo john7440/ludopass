@@ -1,0 +1,21 @@
+@if (totalPages() > 1) {
+  <nav class="d-flex align-items-center gap-3 mt-3" aria-label="Pages de la liste">
+    <button
+      class="btn btn-outline-secondary"
+      type="button"
+      [disabled]="page() === 0"
+      (click)="pageChange.emit(page() - 1)"
+    >
+      Précédent
+    </button>
+    <span>Page {{ page() + 1 }} sur {{ totalPages() }}</span>
+    <button
+      class="btn btn-outline-secondary"
+      type="button"
+      [disabled]="page() + 1 >= totalPages()"
+      (click)="pageChange.emit(page() + 1)"
+    >
+      Suivant
+    </button>
+  </nav>
+}

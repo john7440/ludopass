@@ -6,10 +6,10 @@
 >
 
 <header class="navbar navbar-expand border-bottom">
-  <div class="container">
+  <div class="container flex-wrap row-gap-2">
     <a class="navbar-brand" routerLink="/">LudoPass</a>
     <nav aria-label="Navigation principale">
-      <ul class="navbar-nav">
+      <ul class="navbar-nav text-nowrap">
         <li class="nav-item">
           <a
             class="nav-link"
@@ -17,14 +17,23 @@
             routerLinkActive="active"
             ariaCurrentWhenActive="page"
             [routerLinkActiveOptions]="{ exact: true }"
-            >Accueil</a
+            >Ma collection</a
+          >
+        </li>
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/catalogue"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            >Catalogue</a
           >
         </li>
       </ul>
     </nav>
     <div class="ms-auto d-flex align-items-center gap-3">
       @if (username(); as name) {
-        <span>{{ name }}</span>
+        <span class="text-break">{{ name }}</span>
         <button class="btn btn-outline-secondary btn-sm" type="button" (click)="logout()">
           Se déconnecter
         </button>

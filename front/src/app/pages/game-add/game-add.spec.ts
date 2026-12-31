@@ -49,7 +49,7 @@ describe('GameAdd', () => {
   });
 
   //-------------------------------------------------------------------
-  it('saves the game, then goes back to the list', () => {
+  it('saves the game, then offers to add it to the library', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     fill('title', 'Celeste');
     fill('release-date', '2018-01-25');
@@ -63,7 +63,7 @@ describe('GameAdd', () => {
     });
     request.flush({ id: 1, title: 'Celeste', releaseDate: '2018-01-25', imageUrl: null });
 
-    expect(navigate).toHaveBeenCalledWith('/', { info: { addedTitle: 'Celeste' } });
+    expect(navigate).toHaveBeenCalledWith('/catalogue/1/ranger');
   });
 
   //-----------------------------------------------------------------------

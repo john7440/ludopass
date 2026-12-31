@@ -12,6 +12,10 @@ export class GameApi {
     return httpResource<GamePage>(() => ({ url: '/api/games', params: { page: page() } }));
   }
 
+  get(id: string): HttpResourceRef<Game | undefined> {
+    return httpResource<Game>(() => `/api/games/${id}`);
+  }
+
   create(game: GameRequest): Observable<Game> {
     return this.http.post<Game>('/api/games', game);
   }

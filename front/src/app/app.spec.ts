@@ -26,9 +26,9 @@ describe('App', () => {
   it('shows the navigation and the home page', async () => {
     const { page } = await open('/');
 
-    expect(page.querySelector('nav a')?.textContent).toContain('Accueil');
+    expect(page.querySelector('nav a')?.textContent).toContain('Ma collection');
     expect(page.querySelector('nav a')?.getAttribute('aria-current')).toBe('page');
-    expect(page.querySelector('h1')?.textContent).toContain('Ma ludothèque');
+    expect(page.querySelector('h1')?.textContent).toContain('Ma collection');
   });
 
   //--------------------------------------------------------------------------------------
@@ -41,7 +41,7 @@ describe('App', () => {
 
   //-----------------------------------------------------------------------
   it('sends a visitor to the login page', async () => {
-    const { page } = await open('/jeux/ajouter', null);
+    const { page } = await open('/catalogue/ajouter', null);
 
     expect(TestBed.inject(Router).url).toBe('/connexion');
     expect(page.querySelector('h1')?.textContent).toBe('Se connecter');

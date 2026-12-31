@@ -1,20 +1,20 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Home } from './home';
+import { Catalog } from './catalog';
 
-describe('Home', () => {
+describe('Catalog', () => {
   let http: HttpTestingController;
-  let fixture: ComponentFixture<Home>;
+  let fixture: ComponentFixture<Catalog>;
   let page: HTMLElement;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [Home],
+      imports: [Catalog],
       providers: [provideRouter([]), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpTestingController);
-    fixture = TestBed.createComponent(Home);
+    fixture = TestBed.createComponent(Catalog);
     page = fixture.nativeElement;
     fixture.detectChanges();
   });

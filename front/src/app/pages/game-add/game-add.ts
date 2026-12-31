@@ -57,7 +57,7 @@ export class GameAdd {
     this.gameApi
       .create({ title, releaseDate: releaseDate || null, imageUrl: imageUrl || null })
       .subscribe({
-        next: (game) => this.router.navigateByUrl('/', { info: { addedTitle: game.title } }),
+        next: (game) => this.router.navigateByUrl(`/catalogue/${game.id}/ranger`),
         error: (response: HttpErrorResponse) => this.showFailure(response),
       });
   }

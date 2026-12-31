@@ -1,11 +1,9 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-  <h1 #title class="mb-0" tabindex="-1">Ma ludothèque</h1>
-  <a class="btn btn-accent" routerLink="/jeux/ajouter">Ajouter un jeu</a>
+  <h1 #title class="mb-0" tabindex="-1">Catalogue</h1>
+  <a class="btn btn-outline-secondary" routerLink="/catalogue/ajouter"
+    >Ajouter un jeu au catalogue</a
+  >
 </div>
-
-@if (added) {
-  <p class="alert alert-success" role="status">« {{ added.addedTitle }} » a été ajouté</p>
-}
 
 @if (games.isLoading()) {
   <p role="status">Chargement des jeux…</p>
@@ -20,11 +18,11 @@
   } @else {
     <ul class="list-group">
       @for (game of result.content; track game.id) {
-        <li class="list-group-item d-flex align-items-center gap-3">
+        <li class="list-group-item d-flex flex-wrap align-items-center gap-3">
           @if (game.imageUrl) {
             <img class="game-cover" [src]="game.imageUrl" alt="" loading="lazy" />
           }
-          <div class="text-break">
+          <div class="text-break me-auto">
             <h2 class="h5 mb-0">{{ game.title }}</h2>
             @if (game.releaseDate) {
               <p class="mb-0 text-body-secondary">
@@ -32,30 +30,16 @@
               </p>
             }
           </div>
+          <a class="btn btn-accent btn-sm" [routerLink]="['/catalogue', game.id, 'ranger']">
+            Ajouter à ma collection<span class="visually-hidden"> : {{ game.title }}</span>
+          </a>
         </li>
       }
     </ul>
-
-    @if (result.page.totalPages > 1) {
-      <nav class="d-flex align-items-center gap-3 mt-3" aria-label="Pages de la liste">
-        <button
-          class="btn btn-outline-secondary"
-          type="button"
-          [disabled]="page() === 0"
-          (click)="goTo(page() - 1, title)"
-        >
-          Précédent
-        </button>
-        <span>Page {{ page() + 1 }} sur {{ result.page.totalPages }}</span>
-        <button
-          class="btn btn-outline-secondary"
-          type="button"
-          [disabled]="page() + 1 >= result.page.totalPages"
-          (click)="goTo(page() + 1, title)"
-        >
-          Suivant
-        </button>
-      </nav>
-    }
+    <app-pager
+      [page]="page()"
+      [totalPages]="result.page.totalPages"
+      (pageChange)="goTo($event, title)"
+    />
   }
 }

@@ -7,7 +7,7 @@ import java.time.LocalDate;
  */
 public record GameResponse(Long id, String title, LocalDate releaseDate, String imageUrl) {
 
-    static GameResponse from(Game game) {
+    public static GameResponse from(Game game) {
         return new GameResponse(game.getId(), game.getTitle(), game.getReleaseDate(), game.getImageUrl());
     }
 }

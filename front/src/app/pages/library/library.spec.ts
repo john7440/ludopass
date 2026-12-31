@@ -1,0 +1,89 @@
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { Library } from './library';
+
+describe('Library', () => {
+  let http: HttpTestingController;
+  let fixture: ComponentFixture<Library>;
+  let page: HTMLElement;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [Library],
+      providers: [provideRouter([]), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(Library);
+    page = fixture.nativeElement;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => http.verify());
+
+  async function answer(pageNumber: number, titles: string[], totalPages = 1): Promise<void> {
+    http.expectOne(`/api/library?page=${pageNumber}`).flush({
+      content: titles.map((title, id) => ({
+        id,
+        game: { id, title, releaseDate: null, imageUrl: null },
+        platform: 'PLAYSTATION',
+        status: 'TO_PLAY',
+      })),
+      page: { size: 20, number: pageNumber, totalElements: titles.length, totalPages },
+    });
+    await fixture.whenStable();
+  }
+
+  function click(text: string): void {
+    const buttons = [...page.querySelectorAll('button')];
+    buttons.find((button) => button.textContent?.includes(text))!.click();
+    fixture.detectChanges();
+  }
+
+  //--------------------------------------------------------------------------------
+  it('shows the platform and the status in French', async () => {
+    await answer(0, ['Celeste']);
+
+    expect(page.querySelector('li h2')?.textContent).toBe('Celeste');
+    expect(page.querySelector('li p')?.textContent).toContain('PlayStation, à jouer');
+  });
+
+  //-----------------------------------------------------------------------------
+  it('shows a message when the library is empty', async () => {
+    await answer(0, [], 0);
+
+    expect(page.textContent).toContain('Votre collection est vide');
+  });
+
+  //-------------------------------------------------------------------------
+  it('removes a game after a confirmation', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await answer(0, ['Celeste', 'Hades']);
+
+    click('Retirer Celeste');
+    http.expectNone({ method: 'DELETE' });
+
+    confirm.mockReturnValue(true);
+    click('Retirer Celeste');
+    http.expectOne({ method: 'DELETE', url: '/api/library/0' }).flush(null);
+    fixture.detectChanges();
+    await answer(0, ['Hades']);
+
+    expect(page.querySelector('[role=status]')?.textContent).toContain('" Celeste " a été retiré');
+  });
+
+  //-------------------------------------------------------------------------------------------------
+  it('goes back one page after removing the last game of a page', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await answer(0, ['Celeste'], 2);
+    click('Suivant');
+    await answer(1, ['Hades'], 2);
+
+    click('Retirer Hades');
+    http.expectOne({ method: 'DELETE' }).flush(null);
+    fixture.detectChanges();
+
+    await answer(0, ['Celeste']);
+    expect(page.querySelector('li h2')?.textContent).toBe('Celeste');
+  });
+});

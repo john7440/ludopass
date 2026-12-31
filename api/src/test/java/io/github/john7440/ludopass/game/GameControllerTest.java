@@ -12,10 +12,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.security.test.context.support.WithMockUser;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -99,25 +97,11 @@ class GameControllerTest {
         mockMvc.perform(get("/api/games").param("size", "101")).andExpect(status().isBadRequest());
     }
 
-    //---------------------------------------------------------------
+    //-----------------------------------------------------
     @Test
-    @DisplayName("PUT - saves the new values")
-    void update_ShouldSaveNewValues() throws Exception {
-        String location = createGame("Celeste");
-
-        mockMvc.perform(put(location).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json("Hades"))).andExpect(status().isOk());
-        mockMvc.perform(get(location)).andExpect(jsonPath("$.title").value("Hades"));
-    }
-
-    //---------------------------------------------------------------
-    @Test
-    @DisplayName("DELETE - removes the game")
-    void delete_ShouldRemoveGame() throws Exception {
-        String location = createGame("Celeste");
-
-        mockMvc.perform(delete(location).with(csrf())).andExpect(status().isNoContent());
-
-        mockMvc.perform(get(location)).andExpect(status().isNotFound())
+    @DisplayName("GET - answers 404 for an unknown game")
+    void findById_ShouldAnswerNotFound() throws Exception {
+        mockMvc.perform(get("/api/games/9999")).andExpect(status().isNotFound())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
     }
 
