@@ -1,12 +1,24 @@
 import { Routes } from '@angular/router';
-import { Home } from './pages/home/home';
+import { Library } from './pages/library/library';
 import { NotFound } from './pages/not-found/not-found';
 import { sessionGuard } from './account/session-guard';
 
 export const routes: Routes = [
-  { path: '', component: Home, title: 'LudoPass', canActivate: [sessionGuard] },
+  { path: '', component: Library, title: 'LudoPass', canActivate: [sessionGuard] },
   {
-    path: 'jeux/ajouter',
+    path: 'catalogue',
+    loadComponent: () => import('./pages/catalog/catalog').then((file) => file.Catalog),
+    title: 'Catalogue - LudoPass',
+    canActivate: [sessionGuard],
+  },
+  {
+    path: 'catalogue/:gameId/ranger',
+    loadComponent: () => import('./pages/library-add/library-add').then((file) => file.LibraryAdd),
+    title: 'Ajouter à ma collection - LudoPass',
+    canActivate: [sessionGuard],
+  },
+  {
+    path: 'catalogue/ajouter',
     loadComponent: () => import('./pages/game-add/game-add').then((file) => file.GameAdd),
     title: 'Ajouter un jeu - LudoPass',
     canActivate: [sessionGuard],

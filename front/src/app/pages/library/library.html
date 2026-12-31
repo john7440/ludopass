@@ -1,0 +1,54 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <h1 #title class="mb-0" tabindex="-1">Ma collection</h1>
+  <a class="btn btn-accent" routerLink="/catalogue">Ajouter un jeu</a>
+</div>
+
+@if (message(); as text) {
+  <p class="alert alert-success" role="status">{{ text }}</p>
+}
+@if (removeFailed()) {
+  <p class="alert alert-danger" role="alert">
+    Le jeu n'a pas été retiré. Réessayez dans un instant
+  </p>
+}
+
+@if (entries.isLoading()) {
+  <p role="status">Chargement de votre collection…</p>
+} @else if (entries.error()) {
+  <div class="alert alert-danger" role="alert">
+    <p>Impossible de charger votre collection. L'API est peut-être arrêtée</p>
+    <button class="btn btn-danger" type="button" (click)="entries.reload()">Réessayer</button>
+  </div>
+} @else if (entries.value(); as result) {
+  @if (result.page.totalElements === 0) {
+    <p>Votre collection est vide. Choisissez un premier jeu dans le catalogue.</p>
+  } @else {
+    <ul class="list-group">
+      @for (entry of result.content; track entry.id) {
+        <li class="list-group-item d-flex flex-wrap align-items-center gap-3">
+          @if (entry.game.imageUrl) {
+            <img class="game-cover" [src]="entry.game.imageUrl" alt="" loading="lazy" />
+          }
+          <div class="text-break me-auto">
+            <h2 class="h5 mb-0">{{ entry.game.title }}</h2>
+            <p class="mb-0 text-body-secondary">
+              {{ platforms[entry.platform] }}, {{ statuses[entry.status].toLowerCase() }}
+            </p>
+          </div>
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            type="button"
+            (click)="remove(entry, result.content.length === 1, title)"
+          >
+            Retirer<span class="visually-hidden"> {{ entry.game.title }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+    <app-pager
+      [page]="page()"
+      [totalPages]="result.page.totalPages"
+      (pageChange)="goTo($event, title)"
+    />
+  }
+}

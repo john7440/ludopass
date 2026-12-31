@@ -7,7 +7,10 @@ export interface Game {
 
 export type GameRequest = Omit<Game, 'id'>;
 
-export interface GamePage {
-  content: Game[];
+/** One page of a list, as Spring Data sends it */
+export interface Page<T> {
+  content: T[];
   page: { size: number; number: number; totalElements: number; totalPages: number };
 }
+
+export type GamePage = Page<Game>;

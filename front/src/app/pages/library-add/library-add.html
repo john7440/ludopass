@@ -1,0 +1,51 @@
+@if (game.isLoading()) {
+  <p role="status">Chargement du jeu…</p>
+} @else if (game.error()) {
+  <h1 class="mb-4">Jeu introuvable</h1>
+  <p>Ce jeu n'existe pas, ou l'API est arrêtée</p>
+  <a routerLink="/catalogue">Revenir au catalogue</a>
+} @else if (game.value(); as game) {
+  <h1 class="mb-4 text-break">Ajouter " {{ game.title }} " à ma collection</h1>
+
+  @if (failed()) {
+    <p class="alert alert-danger" role="alert">
+      Le jeu n'a pas été ajouté. L'API est peut-être arrêtée, réessayez dans un instant
+    </p>
+  }
+
+  <form class="game-form" [formGroup]="form" (ngSubmit)="save(game, platform)" novalidate>
+    <div class="mb-3">
+      <label class="form-label" for="platform">Plateforme (obligatoire)</label>
+      <select
+        #platform
+        class="form-select"
+        id="platform"
+        formControlName="platform"
+        required
+        aria-describedby="platform-error"
+        [class.is-invalid]="platformError()"
+        [attr.aria-invalid]="!!platformError()"
+      >
+        <option value="" disabled>Choisir…</option>
+        @for (option of platforms; track option[0]) {
+          <option [value]="option[0]">{{ option[1] }}</option>
+        }
+      </select>
+      <p class="invalid-feedback" id="platform-error">{{ platformError() }}</p>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="status">Statut</label>
+      <select class="form-select" id="status" formControlName="status">
+        @for (option of statuses; track option[0]) {
+          <option [value]="option[0]">{{ option[1] }}</option>
+        }
+      </select>
+    </div>
+
+    <button class="btn btn-accent" type="submit" [attr.aria-disabled]="saving()">
+      {{ saving() ? 'Ajout…' : 'Ajouter' }}
+    </button>
+    <a class="btn btn-link" routerLink="/catalogue">Annuler</a>
+  </form>
+}
