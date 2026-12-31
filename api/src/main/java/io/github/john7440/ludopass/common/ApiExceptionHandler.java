@@ -1,6 +1,7 @@
 package io.github.john7440.ludopass.common;
 
 import io.github.john7440.ludopass.game.GameNotFoundException;
+import io.github.john7440.ludopass.account.UsernameTakenException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -24,6 +25,14 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(GameNotFoundException.class)
     public ProblemDetail handleGameNotFound(GameNotFoundException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    //-----------------------------------------------
+    @ExceptionHandler(UsernameTakenException.class)
+    public ProblemDetail handleUsernameTaken(UsernameTakenException exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+        problem.setProperty("errors", Map.of("username", exception.getMessage()));
+        return problem;
     }
 
     /**

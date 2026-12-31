@@ -33,14 +33,14 @@ Règle : une nouvelle idée devient une issue dans le Backlog. Elle n'entre dans
 | Base | PostgreSQL | Déjà utilisé dans SpringApiRest |
 | Schéma | Flyway | Évolutions versionnées, ce qui manquait à Distopia |
 | Jeux | API RAWG | Grand catalogue, accès simple par clé |
-| Connexion | Session par cookie HttpOnly, à confirmer dans l'issue des comptes | Front et API sur la même adresse, aucun jeton lisible en JavaScript |
+| Connexion | Session par cookie HttpOnly (voir docs/decisions/0001-session-ou-jwt.md) | Front et API sur la même adresse, aucun jeton lisible en JavaScript |
 | Livraison | Docker Compose, GitHub Actions | Démarrage en une commande, vérification à chaque pull request |
 
 ## 4. Le modèle de données
 
 | Table | Contenu | Règle principale |
 | --- | --- | --- |
-| `app_user` | nom, e-mail, mot de passe haché | Nom et e-mail uniques |
+| `app_user` | nom, mot de passe haché| Nom unique, sans tenir compte des majuscules |
 | `game` | titre, genres, date de sortie, image, `rawg_id` facultatif | `rawg_id` unique s'il existe |
 | `library_entry` | utilisateur, jeu, plateforme, statut, note, temps de jeu, date de fin | Une seule ligne par utilisateur, jeu et plateforme |
 
@@ -49,8 +49,8 @@ Règle : une nouvelle idée devient une issue dans le Backlog. Elle n'entre dans
 | Milestone | Échéance | Résultat visible |
 | --- | --- | --- |
 | v0.1 Socle | 3 janvier 2027 | Un jeu saisi à la main est enregistré et affiché, la CI est verte |
-| v0.2 Ma collection | 17 janvier 2027 | Chacun gère sa collection et trouve ses jeux dans RAWG |
-| v1.0 Version publiée | 31 janvier 2027 | Application testée, accessible, documentée |
+| v0.2 Ma collection | 5 janvier 2027 | Chacun gère sa collection et trouve ses jeux dans RAWG |
+| v1.0 Version publiée | 10 janvier 2027 | Application testée, accessible, documentée |
 
 Si une échéance ne tient pas, on réduit le périmètre avant de repousser la date. Dans tous les cas, l'écart est noté dans le bilan.
 
@@ -95,4 +95,4 @@ Fermer ce qui est fini, regarder l'avancement de la milestone, choisir les carte
 | Clé RAWG divulguée | Clé côté API seulement, absente de Git et des logs |
 | Périmètre qui grossit | Liste des exclusions, règle « une entre, une sort » |
 | Manque de temps en janvier | Issues de deux ou trois soirées, liste de ce qui sort en premier |
-| Révisions du titre négligées | Fin du projet le 31 janvier, deux mois avant l'examen |
+| Révisions du titre négligées | Fin du projet le 10 janvier, 3 mois avant l'examen |

@@ -1,0 +1,59 @@
+<h1 class="mb-4">Créer un compte</h1>
+
+@if (failed()) {
+  <p class="alert alert-danger" role="alert">
+    Le compte n'a pas été créé ! L'API est peut-être arrêtée, veuillez réessayer dans un instant
+  </p>
+}
+
+<form class="game-form" [formGroup]="form" (ngSubmit)="send()" novalidate>
+  <div class="mb-3">
+    <label class="form-label" for="username">Nom (obligatoire)</label>
+    <input
+      class="form-control"
+      id="username"
+      type="text"
+      formControlName="username"
+      required
+      autocomplete="username"
+      autocapitalize="none"
+      aria-describedby="username-error"
+      [class.is-invalid]="errorOf('username')"
+      [attr.aria-invalid]="!!errorOf('username')"
+    />
+    <p class="invalid-feedback" id="username-error">{{ errorOf('username') }}</p>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label" for="password">Mot de passe (obligatoire)</label>
+    <input
+      class="form-control"
+      id="password"
+      [type]="passwordShown() ? 'text' : 'password'"
+      formControlName="password"
+      required
+      autocomplete="new-password"
+      aria-describedby="password-help password-error"
+      [class.is-invalid]="errorOf('password')"
+      [attr.aria-invalid]="!!errorOf('password')"
+    />
+    <p class="invalid-feedback" id="password-error">{{ errorOf('password') }}</p>
+    <p class="form-text" id="password-help">12 caractères au minimum</p>
+    <div class="form-check">
+      <input
+        class="form-check-input"
+        id="show-password"
+        type="checkbox"
+        [checked]="passwordShown()"
+        (change)="passwordShown.set(!passwordShown())"
+      />
+      <label class="form-check-label" for="show-password">Afficher le mot de passe</label>
+    </div>
+  </div>
+
+  <button class="btn btn-accent" type="submit" [attr.aria-disabled]="sending()">
+    {{ sending() ? 'Création…' : 'Créer mon compte' }}
+  </button>
+</form>
+
+<p class="mt-4">Déjà un compte ? <a routerLink="/connexion">Se connecter</a></p>

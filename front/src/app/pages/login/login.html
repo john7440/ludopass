@@ -1,0 +1,48 @@
+<h1 class="mb-4">Se connecter</h1>
+
+@if (error(); as message) {
+  <p class="alert alert-danger" role="alert">{{ message }}</p>
+}
+
+<form class="game-form" [formGroup]="form" (ngSubmit)="send()" novalidate>
+  <div class="mb-3">
+    <label class="form-label" for="username">Nom</label>
+    <input
+      class="form-control"
+      id="username"
+      type="text"
+      formControlName="username"
+      required
+      autocomplete="username"
+      autocapitalize="none"
+    />
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label" for="password">Mot de passe</label>
+    <input
+      class="form-control"
+      id="password"
+      [type]="passwordShown() ? 'text' : 'password'"
+      formControlName="password"
+      required
+      autocomplete="current-password"
+    />
+    <div class="form-check mt-2">
+      <input
+        class="form-check-input"
+        id="show-password"
+        type="checkbox"
+        [checked]="passwordShown()"
+        (change)="passwordShown.set(!passwordShown())"
+      />
+      <label class="form-check-label" for="show-password">Afficher le mot de passe</label>
+    </div>
+  </div>
+
+  <button class="btn btn-accent" type="submit" [attr.aria-disabled]="sending()">
+    {{ sending() ? 'Connexion…' : 'Se connecter' }}
+  </button>
+</form>
+
+<p class="mt-4">Pas encore de compte ? <a routerLink="/inscription">Créer un compte</a></p>

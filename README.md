@@ -4,7 +4,7 @@ Ma ludothèque de jeux vidéo : ranger ses jeux, suivre leur avancement et chois
 
 ## Où en est le projet
 
-En construction (La v1.0 est prévue pour le 31 janvier 2027)
+En construction (La v1.0 est prévue pour le 10 janvier 2027)
 
 - [Tableau kanban](https://github.com/users/john7440/projects/2)
 - [Milestones](https://github.com/john7440/ludopass/milestones)
@@ -46,12 +46,16 @@ L'API répond sur http://localhost:8080/actuator/health
 
 | Requête | Effet |
 | --- | --- |
+| `POST /api/accounts` | Crée un compte |
+| `POST /api/login`, `POST /api/logout` | Ouvre et ferme la session |
+| `GET /api/me` | Le compte connecté |
 | `GET /api/games?page=0&size=20` | Liste paginée, triée par titre |
 | `GET /api/games/{id}` | Un jeu |
 | `POST /api/games` | Ajoute un jeu |
 | `PUT /api/games/{id}` | Remplace un jeu |
 | `DELETE /api/games/{id}` | Supprime un jeu |
 
+>Sans connexion, l'API répond 401, sauf pour créer un compte et se connecter.
 
 ### Front
 

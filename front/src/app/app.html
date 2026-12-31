@@ -22,9 +22,24 @@
         </li>
       </ul>
     </nav>
+    <div class="ms-auto d-flex align-items-center gap-3">
+      @if (username(); as name) {
+        <span>{{ name }}</span>
+        <button class="btn btn-outline-secondary btn-sm" type="button" (click)="logout()">
+          Se déconnecter
+        </button>
+      } @else {
+        <a routerLink="/connexion">Se connecter</a>
+      }
+    </div>
   </div>
 </header>
 
 <main #contenu id="contenu" class="container py-4" tabindex="-1">
+  @if (logoutFailed()) {
+    <p class="alert alert-danger" role="alert">
+      Vous êtes toujours connecté : la déconnexion a échoué, réessayez
+    </p>
+  }
   <router-outlet />
 </main>
