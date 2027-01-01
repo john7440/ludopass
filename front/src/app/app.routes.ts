@@ -18,6 +18,12 @@ export const routes: Routes = [
     canActivate: [sessionGuard],
   },
   {
+    path: 'catalogue/rechercher',
+    loadComponent: () => import('./pages/game-search/game-search').then((file) => file.GameSearch),
+    title: 'Rechercher un jeu - LudoPass',
+    canActivate: [sessionGuard],
+  },
+  {
     path: 'catalogue/ajouter',
     loadComponent: () => import('./pages/game-add/game-add').then((file) => file.GameAdd),
     title: 'Ajouter un jeu - LudoPass',

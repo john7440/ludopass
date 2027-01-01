@@ -1,0 +1,67 @@
+<h1 class="mb-4">Rechercher un jeu</h1>
+
+<form class="game-form mb-3" role="search" [formGroup]="form" (ngSubmit)="search()">
+  <label class="form-label" for="igdb-title">Titre du jeu</label>
+  <div class="input-group">
+    <input
+      class="form-control"
+      id="igdb-title"
+      type="search"
+      maxlength="100"
+      autocomplete="off"
+      formControlName="title"
+    />
+    <button class="btn btn-accent" type="submit">Rechercher</button>
+  </div>
+</form>
+
+<p>Le jeu n'est pas trouvé ? <a routerLink="/catalogue/ajouter">Ajoutez-le à la main</a></p>
+
+@if (copyFailed()) {
+  <p class="alert alert-danger" role="alert">
+    Le jeu n'a pas été copié. Réessayez dans un instant, ou ajoutez-le à la main
+  </p>
+}
+
+@if (games.isLoading()) {
+  <p role="status">Recherche en cours…</p>
+} @else if (games.error()) {
+  <div class="alert alert-danger" role="alert">
+    <p>La recherche est indisponible pour le moment. Vous pouvez ajouter le jeu à la main</p>
+    <button class="btn btn-danger" type="button" (click)="games.reload()">Réessayer</button>
+  </div>
+} @else if (games.value(); as result) {
+  <p role="status">
+    @if (result.length === 0) {
+      Aucun jeu trouvé pour " {{ title() }} "
+    } @else {
+      {{ result.length }} {{ result.length > 1 ? 'jeux trouvés' : 'jeu trouvé' }}
+    }
+  </p>
+  <ul class="list-group">
+    @for (game of result; track game.igdbId) {
+      <li class="list-group-item d-flex flex-wrap align-items-center gap-3">
+        @if (game.imageUrl) {
+          <img class="game-cover" [src]="game.imageUrl" alt="" loading="lazy" />
+        }
+        <div class="text-break me-auto">
+          <h2 class="h5 mb-0">{{ game.title }}</h2>
+          @if (game.releaseDate) {
+            <p class="mb-0 text-body-secondary">
+              Sorti le {{ game.releaseDate | date: 'd MMMM y' }}
+            </p>
+          }
+        </div>
+        <button
+          class="btn btn-accent btn-sm"
+          type="button"
+          [attr.aria-disabled]="copiedId() !== null"
+          (click)="choose(game)"
+        >
+          {{ copiedId() === game.igdbId ? 'Ajout…' : 'Choisir'
+          }}<span class="visually-hidden"> {{ game.title }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+}
