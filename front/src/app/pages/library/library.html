@@ -12,6 +12,8 @@
   </p>
 }
 
+<app-library-filters [query]="query()" (queryChange)="search($event)" />
+
 @if (entries.isLoading()) {
   <p role="status">Chargement de votre collection…</p>
 } @else if (entries.error()) {
@@ -21,8 +23,19 @@
   </div>
 } @else if (entries.value(); as result) {
   @if (result.page.totalElements === 0) {
-    <p>Votre collection est vide. Choisissez un premier jeu dans le catalogue.</p>
+    @if (filtered()) {
+      <p role="status">Aucun jeu ne correspond à votre recherche.</p>
+      <a routerLink="/" (click)="title.focus()">Effacer les filtres</a>
+    } @else {
+      <p>Votre collection est vide. Choisissez un premier jeu dans le catalogue.</p>
+    }
   } @else {
+    <p role="status">
+      {{ result.page.totalElements }} {{ result.page.totalElements > 1 ? 'jeux' : 'jeu' }}
+      @if (filtered()) {
+        <a class="ms-2" routerLink="/" (click)="title.focus()">Effacer les filtres</a>
+      }
+    </p>
     <ul class="list-group">
       @for (entry of result.content; track entry.id) {
         <li class="list-group-item d-flex flex-wrap align-items-center gap-3">
@@ -73,10 +86,21 @@
             />
           }
         </li>
+      } @empty {
+        <li class="list-group-item">
+          Cette page n'existe plus.
+          <a
+            routerLink="/"
+            [queryParams]="{ page: null }"
+            queryParamsHandling="merge"
+            (click)="title.focus()"
+            >Revenir à la première page</a
+          >
+        </li>
       }
     </ul>
     <app-pager
-      [page]="page()"
+      [page]="query().page"
       [totalPages]="result.page.totalPages"
       (pageChange)="goTo($event, title)"
     />

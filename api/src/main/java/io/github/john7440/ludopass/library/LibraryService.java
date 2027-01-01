@@ -8,7 +8,6 @@ import io.github.john7440.ludopass.game.GameRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,8 +16,6 @@ import java.time.LocalDate;
 @Service
 @Transactional(readOnly = true)
 public class LibraryService {
-
-    private static final Sort BY_TITLE = Sort.by(Sort.Order.by("game.title").ignoreCase(), Sort.Order.by("id"));
 
     private final LibraryEntryRepository libraryEntryRepository;
     private final GameRepository gameRepository;
@@ -30,8 +27,8 @@ public class LibraryService {
         this.appUserRepository = appUserRepository;
     }
 
-    public Page<LibraryEntryResponse> findAll(String username, int page, int size) {
-        return libraryEntryRepository.findByUserUsername(username, PageRequest.of(page, size, BY_TITLE)).map(LibraryEntryResponse::from);
+    public Page<LibraryEntryResponse> findAll(String username, LibraryFilter filter, LibrarySort sort, int page, int size) {
+        return libraryEntryRepository.findAll(filter.of(username), PageRequest.of(page, size, sort.toSort())).map(LibraryEntryResponse::from);
     }
 
     /**

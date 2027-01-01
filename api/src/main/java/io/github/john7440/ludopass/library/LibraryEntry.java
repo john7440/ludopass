@@ -13,6 +13,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 
 import java.time.LocalDate;
+import java.time.Instant;
 
 /**
  * A game in the library of one player, on one platform
@@ -43,6 +44,10 @@ public class LibraryEntry {
     private Integer hoursPlayed;
 
     private LocalDate finishedOn;
+
+    // Filled by the database, only used to sort
+    @Column(insertable = false, updatable = false)
+    private Instant addedAt;
 
     protected LibraryEntry() {
     }

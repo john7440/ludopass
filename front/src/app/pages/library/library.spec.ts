@@ -1,7 +1,12 @@
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+  TestRequest,
+} from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
 import { Library } from './library';
+import { provideRouter, Router } from '@angular/router';
+import { LibraryQuery } from '../../library/library-query';
 
 describe('Library', () => {
   let http: HttpTestingController;
@@ -21,8 +26,20 @@ describe('Library', () => {
 
   afterEach(() => http.verify());
 
+  /** Lets the router change the address, without waiting for the answer of the API */
+  async function settle(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+  }
+
+  function expectList(query: Partial<LibraryQuery>): TestRequest {
+    const all = { title: '', status: '', platform: '', sort: 'TITLE', page: 0, ...query };
+    return http.expectOne(`/api/library?${new URLSearchParams(all as never)}`);
+  }
+
   async function answer(pageNumber: number, titles: string[], totalPages = 1): Promise<void> {
-    http.expectOne(`/api/library?page=${pageNumber}`).flush({
+    await settle();
+    expectList({ page: pageNumber }).flush({
       content: titles.map((title, id) => ({
         id,
         game: { id, title, releaseDate: null, imageUrl: null },
@@ -113,5 +130,33 @@ describe('Library', () => {
     expect(page.querySelector('li')?.textContent).toContain('terminé');
     expect(page.querySelector('li')?.textContent).toContain('9/10');
     expect(page.querySelector('li')?.textContent).toContain('12 h');
+  });
+
+  //-------------------------------------------------------------------------------
+  it('puts the filters in the address, and goes back to the first page', async () => {
+    await answer(0, ['Celeste'], 2);
+    click('Suivant');
+    await answer(1, ['Hades'], 2);
+
+    page.querySelector<HTMLSelectElement>('#filter-status')!.value = 'PLAYING';
+    page.querySelector('#filter-status')!.dispatchEvent(new Event('change', { bubbles: true }));
+    await settle();
+
+    expect(TestBed.inject(Router).url).toBe('/?statut=PLAYING');
+    expectList({ status: 'PLAYING', page: 0 }).flush({ content: [], page: { totalElements: 0 } });
+    await fixture.whenStable();
+    expect(page.textContent).toContain('Aucun jeu ne correspond');
+  });
+
+  //-------------------------------------------------------------------------------
+  it('reads the filters from the address', async () => {
+    await answer(0, ['Celeste']);
+
+    await TestBed.inject(Router).navigateByUrl('/?titre=zelda&tri=RATING&page=3');
+    await settle();
+
+    expectList({ title: 'zelda', sort: 'RATING', page: 2 });
+    expect(page.querySelector<HTMLInputElement>('#filter-title')!.value).toBe('zelda');
+    expect(page.querySelector<HTMLSelectElement>('#filter-sort')!.value).toBe('RATING');
   });
 });

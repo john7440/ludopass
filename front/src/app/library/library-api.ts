@@ -2,14 +2,15 @@ import { HttpClient, httpResource, HttpResourceRef } from '@angular/common/http'
 import { inject, Injectable, Signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { LibraryEntry, LibraryEntryRequest, LibraryPage, Progress } from './library-entry';
+import { LibraryQuery } from './library-query';
 
 @Injectable({ providedIn: 'root' })
 export class LibraryApi {
   private readonly http = inject(HttpClient);
 
-  /** Loads the page again each time its number changes */
-  list(page: Signal<number>): HttpResourceRef<LibraryPage | undefined> {
-    return httpResource<LibraryPage>(() => ({ url: '/api/library', params: { page: page() } }));
+  /** Loads the list again each time the query changes */
+  list(query: Signal<LibraryQuery>): HttpResourceRef<LibraryPage | undefined> {
+    return httpResource<LibraryPage>(() => ({ url: '/api/library', params: { ...query() } }));
   }
 
   add(entry: LibraryEntryRequest): Observable<LibraryEntry> {

@@ -16,7 +16,9 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import static org.hamcrest.Matchers.contains;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -155,10 +157,66 @@ class LibraryControllerTest {
         assertThat(libraryEntryRepository.findAll().getFirst().getStatus()).isEqualTo(Status.PLAYING);
     }
 
+    //-------------------------------------------------------------------------
+    @Test
+    @DisplayName("GET - filters by status and platform")
+    void findAll_ShouldFilter() throws Exception {
+        add("john", celeste, "PC", "PLAYING");
+        add("john", celeste, "XBOX", "FINISHED");
+        add("john", hades, "PC", "FINISHED");
+
+        search("status", "FINISHED").andExpect(jsonPath("$.page.totalElements").value(2));
+        search("status", "FINISHED", "platform", "PC")
+                .andExpect(jsonPath("$.page.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].game.title").value("hades"));
+    }
+
+    //-------------------------------------------------------------------------
+    @Test
+    @DisplayName("GET - finds a title without its accents or capital letters")
+    void findAll_ShouldSearchTitle() throws Exception {
+        Long pokemon = createGame("Pokémon");
+        add("john", pokemon, "NINTENDO", "PLAYING");
+        add("lou", pokemon, "NINTENDO", "PLAYING");
+        add("john", createGame("100% Orange"), "PC", "PLAYING");
+        add("john", createGame("1000 Orange"), "PC", "PLAYING");
+
+        search("title", "POKEMON").andExpect(jsonPath("$.content[0].game.title").value("Pokémon"));
+        search("title", "pokémon").andExpect(jsonPath("$.page.totalElements").value(1));
+        search("title", "100%").andExpect(jsonPath("$.page.totalElements").value(1));
+    }
+
+    //-------------------------------------------------------------------------
+    @Test
+    @DisplayName("GET - sorts by title, rating or date, never by another field")
+    void findAll_ShouldSort() throws Exception {
+        add("john", hades, "PC", "FINISHED");
+        progress("john", libraryEntryRepository.findAll().getFirst().getId(), "FINISHED", "9", "null");
+        add("john", celeste, "PC", "PLAYING");
+        add("john", createGame("Élite"), "PC", "PLAYING");
+
+        search("sort", "TITLE").andExpect(jsonPath("$.content[*].game.title").value(contains("Celeste", "Élite", "hades")));
+        search("sort", "RATING").andExpect(jsonPath("$.content[*].game.title").value(contains("hades", "Celeste", "Élite")));
+        search("sort", "ADDED").andExpect(jsonPath("$.content[*].game.title").value(contains("Élite", "Celeste", "hades")));
+        search("sort", "user.passwordHash").andExpect(status().isBadRequest());
+    }
+
     //--------------------------helpers--------------------------------------------------------------------------
     private ResultActions add(String username, Long gameId, String platform, String status) throws Exception {
         return send(username, """
                 {"gameId": %d, "platform": "%s", "status": "%s"}""".formatted(gameId, platform, status));
+    }
+
+    private Long createGame(String title) {
+        return gameRepository.save(new Game(title, null, null)).getId();
+    }
+
+    private ResultActions search(String... params) throws Exception {
+        MockHttpServletRequestBuilder request = get("/api/library").with(user("john"));
+        for (int i = 0; i < params.length; i += 2) {
+            request.param(params[i], params[i + 1]);
+        }
+        return mockMvc.perform(request);
     }
 
     private ResultActions progress(String username, Long id, String status, String rating, String hours) throws Exception {
