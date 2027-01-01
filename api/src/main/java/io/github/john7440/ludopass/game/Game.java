@@ -9,7 +9,7 @@ import jakarta.persistence.Id;
 import java.time.LocalDate;
 
 /**
- * A video game, typed by hand or copied from RAWG
+ * A video game, typed by hand or copied from IGDB
  */
 @Entity
 public class Game {
@@ -27,7 +27,7 @@ public class Game {
     private String imageUrl;
 
     @Column(unique = true)
-    private Integer rawgId;
+    private Integer igdbId;
 
     protected Game() {
         //Needed by JPA
@@ -37,6 +37,11 @@ public class Game {
         this.title = title;
         this.releaseDate = releaseDate;
         this.imageUrl = imageUrl;
+    }
+
+    public Game(String title, LocalDate releaseDate, String imageUrl, Integer igdbId) {
+        this(title, releaseDate, imageUrl);
+        this.igdbId = igdbId;
     }
 
     //----------------------Getter-------------------

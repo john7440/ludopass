@@ -4,6 +4,7 @@ import io.github.john7440.ludopass.game.GameNotFoundException;
 import io.github.john7440.ludopass.account.UsernameTakenException;
 import io.github.john7440.ludopass.library.AlreadyInLibraryException;
 import io.github.john7440.ludopass.library.LibraryEntryNotFoundException;
+import io.github.john7440.ludopass.igdb.IgdbUnavailableException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -43,6 +44,14 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
         problem.setProperty("errors", Map.of("username", exception.getMessage()));
         return problem;
+    }
+
+    //-----------------------------------------------
+    @ExceptionHandler(IgdbUnavailableException.class)
+    public ProblemDetail handleIgdbUnavailable(IgdbUnavailableException exception) {
+        // The reason is for the log, not for the player
+        logger.warn("IGDB is unavailable: " + exception.getMessage());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, "IGDB ne répond pas, le jeu peut être ajouté à la main");
     }
 
     /**
