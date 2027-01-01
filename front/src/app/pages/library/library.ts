@@ -1,35 +1,50 @@
 import { DatePipe } from '@angular/common';
-import { afterNextRender, Component, inject, Injector, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { afterNextRender, Component, computed, inject, Injector, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { LibraryQuery, readQuery, writeQuery } from '../../library/library-query';
+import { LibraryFilters } from './library-filters/library-filters';
 import { LibraryApi } from '../../library/library-api';
 import { LibraryEntry, PLATFORMS, STATUSES } from '../../library/library-entry';
 import { Pager } from '../../shared/pager';
 import { ProgressForm } from './progress-form/progress-form';
 
 @Component({
-  imports: [DatePipe, Pager, ProgressForm, RouterLink],
+  imports: [DatePipe, LibraryFilters, Pager, ProgressForm, RouterLink],
   selector: 'app-library',
   templateUrl: './library.html',
 })
 export class Library {
   private readonly libraryApi = inject(LibraryApi);
   private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly params = toSignal(this.route.queryParamMap, { requireSync: true });
 
   protected readonly platforms = PLATFORMS;
   protected readonly statuses = STATUSES;
-  protected readonly page = signal(0);
-  protected readonly entries = this.libraryApi.list(this.page);
+  protected readonly query = computed(() => readQuery(this.params()));
+  protected readonly filtered = computed(() => {
+    const { title, status, platform } = this.query();
+    return !!(title || status || platform);
+  });
+  protected readonly entries = this.libraryApi.list(this.query);
   protected readonly message = signal(this.addedMessage());
   protected readonly removeFailed = signal(false);
 
   /** Id of the line being edited, one at a time */
   protected readonly editedId = signal<number | null>(null);
 
-  /** The buttons disappear while the page loads, so the keyboard focus moves to the title */
-  protected goTo(page: number, title: HTMLElement): void {
+  /** Changes the address, and the list follows */
+  protected search(query: LibraryQuery): void {
     this.message.set(null);
     this.editedId.set(null);
-    this.page.set(page);
+    this.router.navigate([], { relativeTo: this.route, queryParams: writeQuery(query) });
+  }
+
+  /** The buttons disappear while the page loads, so the keyboard focus moves to the title */
+  protected goTo(page: number, title: HTMLElement): void {
+    this.search({ ...this.query(), page });
     title.focus();
   }
 
@@ -67,12 +82,13 @@ export class Library {
     this.removeFailed.set(false);
     this.libraryApi.remove(entry.id).subscribe({
       next: () => {
-        this.message.set(`" ${entry.game.title} " a été retiré`);
-        if (isLastOfPage && this.page() > 0) {
-          this.page.update((page) => page - 1);
+        const query = this.query();
+        if (isLastOfPage && query.page > 0) {
+          this.search({ ...query, page: query.page - 1 });
         } else {
           this.entries.reload();
         }
+        this.message.set(`" ${entry.game.title} " a été retiré`);
         title.focus();
       },
       error: () => this.removeFailed.set(true),
@@ -81,8 +97,7 @@ export class Library {
 
   /** The add page gives the title of the game it has just saved */
   private addedMessage(): string | null {
-    const info = inject(Router).currentNavigation()?.extras.info as
-      { addedTitle: string } | undefined;
+    const info = this.router.currentNavigation()?.extras.info as { addedTitle: string } | undefined;
     return info ? `" ${info.addedTitle} " est dans votre collection` : null;
   }
 }

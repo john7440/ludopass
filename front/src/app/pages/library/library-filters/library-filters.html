@@ -1,0 +1,45 @@
+<form class="row g-3 mb-4" role="search" [formGroup]="form" (change)="apply()" (ngSubmit)="apply()">
+  <div class="col-md-5">
+    <label class="form-label" for="filter-title">Rechercher un titre</label>
+    <div class="input-group">
+      <input
+        class="form-control"
+        id="filter-title"
+        type="search"
+        maxlength="200"
+        autocomplete="off"
+        formControlName="title"
+      />
+      <button class="btn btn-outline-secondary" type="submit">Rechercher</button>
+    </div>
+  </div>
+
+  <div class="col-sm-4 col-md">
+    <label class="form-label" for="filter-status">Statut</label>
+    <select class="form-select" id="filter-status" formControlName="status">
+      <option value="">Tous</option>
+      @for (option of statuses; track option[0]) {
+        <option [value]="option[0]">{{ option[1] }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="col-sm-4 col-md">
+    <label class="form-label" for="filter-platform">Plateforme</label>
+    <select class="form-select" id="filter-platform" formControlName="platform">
+      <option value="">Toutes</option>
+      @for (option of platforms; track option[0]) {
+        <option [value]="option[0]">{{ option[1] }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="col-sm-4 col-md">
+    <label class="form-label" for="filter-sort">Trier par</label>
+    <select class="form-select" id="filter-sort" formControlName="sort">
+      @for (option of sorts; track option[0]) {
+        <option [value]="option[0]">{{ option[1] }}</option>
+      }
+    </select>
+  </div>
+</form>
