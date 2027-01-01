@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -40,6 +41,11 @@ public class LibraryController {
     @ResponseStatus(HttpStatus.CREATED)
     public LibraryEntryResponse add(Principal principal, @Valid @RequestBody LibraryEntryRequest request) {
         return libraryService.add(principal.getName(), request);
+    }
+
+    @PutMapping("/{id}/progress")
+    public LibraryEntryResponse updateProgress(Principal principal, @PathVariable Long id, @Valid @RequestBody ProgressRequest request) {
+        return libraryService.updateProgress(principal.getName(), id, request);
     }
 
     @DeleteMapping("/{id}")
