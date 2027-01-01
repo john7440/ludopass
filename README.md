@@ -22,6 +22,8 @@ En construction (La v1.0 est prévue pour le 10 janvier 2027)
 ## Lancer le projet
 
 Copier `.env.example` en `.env`, puis remplir les valeurs.
+La recherche de jeux demande un identifiant et un secret IGDB, créés sur la [console Twitch](https://dev.twitch.tv/console/apps). 
+Sans eux, le reste de l'application fonctionne.
 
 ### Base de données
 
@@ -52,6 +54,8 @@ L'API répond sur http://localhost:8080/actuator/health
 | `GET /api/games?page=0&size=20` | Liste paginée, triée par titre |
 | `GET /api/games/{id}` | Un jeu |
 | `POST /api/games` | Ajoute un jeu |
+| `GET /api/igdb/games?title=zelda` | Cherche un jeu dans IGDB |
+| `POST /api/igdb/games/{igdbId}` | Copie un jeu d'IGDB dans le catalogue |
 | `GET /api/library?status=PLAYING&platform=PC&title=zelda&sort=RATING&page=0&size=20` | Ma collection, filtrée et triée (`TITLE`, `RATING` ou `ADDED`) |
 | `POST /api/library` | Range un jeu dans ma collection |
 | `PUT /api/library/{id}/progress` | Change le statut, la note et le temps de jeu |

@@ -19,7 +19,7 @@ Un joueur possède des jeux sur plusieurs plateformes et ne sait plus ce qu'il a
 | Comptes et collection personnelle | Amis, partage, commentaires |
 | Statuts : envie, à jouer, en cours, terminé, abandonné | Prix, achats, liens vers les boutiques |
 | Note, temps de jeu, date de fin | Synchronisation avec Steam, PlayStation ou Xbox |
-| Recherche dans RAWG et ajout à la main | Recommandations automatiques |
+| Recherche dans IGDB et ajout à la main | Recommandations automatiques |
 | Filtres et tableau de bord | Application mobile |
 
 Règle : une nouvelle idée devient une issue dans le Backlog. Elle n'entre dans une milestone que si une autre en sort.
@@ -32,7 +32,7 @@ Règle : une nouvelle idée devient une issue dans le Backlog. Elle n'entre dans
 | Front | Angular 22 | Front séparé, ce que Distopia ne permettait pas |
 | Base | PostgreSQL | Déjà utilisé dans SpringApiRest |
 | Schéma | Flyway | Évolutions versionnées, ce qui manquait à Distopia |
-| Jeux | API RAWG | Grand catalogue, accès simple par clé |
+| Jeux | API IGDB (voir docs/decisions/0002-igdb-plutot-que-rawg.md) | Grand catalogue, gratuit pour un projet non commercial |
 | Connexion | Session par cookie HttpOnly (voir docs/decisions/0001-session-ou-jwt.md) | Front et API sur la même adresse, aucun jeton lisible en JavaScript |
 | Livraison | Docker Compose, GitHub Actions | Démarrage en une commande, vérification à chaque pull request |
 
@@ -41,7 +41,7 @@ Règle : une nouvelle idée devient une issue dans le Backlog. Elle n'entre dans
 | Table | Contenu | Règle principale |
 | --- | --- | --- |
 | `app_user` | nom, mot de passe haché| Nom unique, sans tenir compte des majuscules |
-| `game` | titre, genres, date de sortie, image, `rawg_id` facultatif | `rawg_id` unique s'il existe |
+| `game` | titre, date de sortie, image, `igdb_id` facultatif | `igdb_id` unique s'il existe |
 | `library_entry` | utilisateur, jeu, plateforme, statut, note, temps de jeu, date de fin | Une seule ligne par utilisateur, jeu et plateforme |
 
 ## 5. Le planning
@@ -49,7 +49,7 @@ Règle : une nouvelle idée devient une issue dans le Backlog. Elle n'entre dans
 | Milestone | Échéance | Résultat visible |
 | --- | --- | --- |
 | v0.1 Socle | 3 janvier 2027 | Un jeu saisi à la main est enregistré et affiché, la CI est verte |
-| v0.2 Ma collection | 5 janvier 2027 | Chacun gère sa collection et trouve ses jeux dans RAWG |
+| v0.2 Ma collection | 5 janvier 2027 | Chacun gère sa collection et trouve ses jeux dans IGDB |
 | v1.0 Version publiée | 10 janvier 2027 | Application testée, accessible, documentée |
 
 Si une échéance ne tient pas, on réduit le périmètre avant de repousser la date. Dans tous les cas, l'écart est noté dans le bilan.
@@ -91,8 +91,8 @@ Fermer ce qui est fini, regarder l'avancement de la milestone, choisir les carte
 
 | Risque | Réponse |
 | --- | --- |
-| RAWG en panne ou fermé | Données copiées en base, ajout à la main toujours possible |
-| Clé RAWG divulguée | Clé côté API seulement, absente de Git et des logs |
+| IGDB en panne ou fermé | Données copiées en base, ajout à la main toujours possible |
+| Secret IGDB divulgué | Secret côté API seulement, absent de Git et des logs |
 | Périmètre qui grossit | Liste des exclusions, règle « une entre, une sort » |
 | Manque de temps en janvier | Issues de deux ou trois soirées, liste de ce qui sort en premier |
 | Révisions du titre négligées | Fin du projet le 10 janvier, 3 mois avant l'examen |
