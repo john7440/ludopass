@@ -1,12 +1,19 @@
-import { Component, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { afterNextRender, Component, inject, Injector, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { LibraryApi } from '../../library/library-api';
 import { LibraryEntry, PLATFORMS, STATUSES } from '../../library/library-entry';
 import { Pager } from '../../shared/pager';
+import { ProgressForm } from './progress-form/progress-form';
 
-@Component({ imports: [Pager, RouterLink], selector: 'app-library', templateUrl: './library.html' })
+@Component({
+  imports: [DatePipe, Pager, ProgressForm, RouterLink],
+  selector: 'app-library',
+  templateUrl: './library.html',
+})
 export class Library {
   private readonly libraryApi = inject(LibraryApi);
+  private readonly injector = inject(Injector);
 
   protected readonly platforms = PLATFORMS;
   protected readonly statuses = STATUSES;
@@ -15,11 +22,41 @@ export class Library {
   protected readonly message = signal(this.addedMessage());
   protected readonly removeFailed = signal(false);
 
+  /** Id of the line being edited, one at a time */
+  protected readonly editedId = signal<number | null>(null);
+
   /** The buttons disappear while the page loads, so the keyboard focus moves to the title */
   protected goTo(page: number, title: HTMLElement): void {
     this.message.set(null);
+    this.editedId.set(null);
     this.page.set(page);
     title.focus();
+  }
+
+  protected edit(entry: LibraryEntry): void {
+    this.message.set(null);
+    this.editedId.set(entry.id);
+  }
+
+  /** Replaces the line with the answer of the API, without loading the page again */
+  protected showSaved(saved: LibraryEntry): void {
+    this.entries.update(
+      (result) =>
+        result && {
+          ...result,
+          content: result.content.map((entry) => (entry.id === saved.id ? saved : entry)),
+        },
+    );
+    this.message.set(`" ${saved.game.title} " a été mis à jour`);
+    this.closeForm(saved.id);
+  }
+
+  /** The form disappears, so the keyboard focus goes back to the button that opened it */
+  protected closeForm(id: number): void {
+    this.editedId.set(null);
+    afterNextRender(() => document.getElementById(`edit-${id}`)?.focus(), {
+      injector: this.injector,
+    });
   }
 
   protected remove(entry: LibraryEntry, isLastOfPage: boolean, title: HTMLElement): void {

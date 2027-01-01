@@ -33,8 +33,30 @@
             <h2 class="h5 mb-0">{{ entry.game.title }}</h2>
             <p class="mb-0 text-body-secondary">
               {{ platforms[entry.platform] }}, {{ statuses[entry.status].toLowerCase() }}
+              @if (entry.finishedOn) {
+                le {{ entry.finishedOn | date: 'd MMMM y' }}
+              }
             </p>
+            @if (entry.rating !== null || entry.hoursPlayed !== null) {
+              <p class="mb-0 text-body-secondary">
+                @if (entry.rating !== null) {
+                  <span class="me-3">Note : {{ entry.rating }}/10</span>
+                }
+                @if (entry.hoursPlayed !== null) {
+                  <span>Temps de jeu : {{ entry.hoursPlayed }} h</span>
+                }
+              </p>
+            }
           </div>
+          <button
+            class="btn btn-outline-secondary btn-sm"
+            type="button"
+            [id]="'edit-' + entry.id"
+            [attr.aria-expanded]="editedId() === entry.id"
+            (click)="edit(entry)"
+          >
+            Modifier<span class="visually-hidden"> {{ entry.game.title }}</span>
+          </button>
           <button
             class="btn btn-outline-secondary btn-sm"
             type="button"
@@ -42,6 +64,14 @@
           >
             Retirer<span class="visually-hidden"> {{ entry.game.title }}</span>
           </button>
+          @if (editedId() === entry.id) {
+            <app-progress-form
+              class="w-100"
+              [entry]="entry"
+              (saved)="showSaved($event)"
+              (cancelled)="closeForm(entry.id)"
+            />
+          }
         </li>
       }
     </ul>
