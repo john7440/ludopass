@@ -23,6 +23,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -114,10 +115,56 @@ class LibraryControllerTest {
         assertThat(gameRepository.count()).isEqualTo(2);
     }
 
+    //-------------------------------------------------------------------------
+    @Test
+    @DisplayName("PUT - saves the progress and the end date")
+    void updateProgress_ShouldSaveProgress() throws Exception {
+        add("john", celeste, "PC", "PLAYING");
+        Long id = libraryEntryRepository.findAll().getFirst().getId();
+
+        progress("john", id, "FINISHED", "9", "12").andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/library").with(user("john")))
+                .andExpect(jsonPath("$.content[0].status").value("FINISHED"))
+                .andExpect(jsonPath("$.content[0].rating").value(9))
+                .andExpect(jsonPath("$.content[0].hoursPlayed").value(12))
+                .andExpect(jsonPath("$.content[0].finishedOn").isNotEmpty());
+    }
+
+    //-------------------------------------------------------------------------
+    @Test
+    @DisplayName("PUT - refuses a rating outside 1 to 10 and negative hours")
+    void updateProgress_ShouldRefuseInvalidValues() throws Exception {
+        add("john", celeste, "PC", "PLAYING");
+        Long id = libraryEntryRepository.findAll().getFirst().getId();
+
+        progress("john", id, "PLAYING", "0", "null").andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.rating").exists());
+        progress("john", id, "PLAYING", "11", "null").andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.rating").exists());
+        progress("john", id, "PLAYING", "null", "-1").andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.hoursPlayed").exists());
+    }
+
+    //-------------------------------------------------------------------------
+    @Test
+    @DisplayName("PUT - never reaches the entry of someone else")
+    void updateProgress_ShouldOnlyReachOwnEntry() throws Exception {
+        add("john", celeste, "PC", "PLAYING");
+        Long id = libraryEntryRepository.findAll().getFirst().getId();
+
+        progress("lou", id, "DROPPED", "1", "0").andExpect(status().isNotFound());
+
+        assertThat(libraryEntryRepository.findAll().getFirst().getStatus()).isEqualTo(Status.PLAYING);
+    }
+
     //--------------------------helpers--------------------------------------------------------------------------
     private ResultActions add(String username, Long gameId, String platform, String status) throws Exception {
         return send(username, """
                 {"gameId": %d, "platform": "%s", "status": "%s"}""".formatted(gameId, platform, status));
+    }
+
+    private ResultActions progress(String username, Long id, String status, String rating, String hours) throws Exception {
+        return mockMvc.perform(put("/api/library/{id}/progress", id).with(user(username)).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                        {"status": "%s", "rating": %s, "hoursPlayed": %s}""".formatted(status, rating, hours)));
     }
 
     private ResultActions send(String username, String json) throws Exception {

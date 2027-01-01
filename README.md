@@ -54,6 +54,7 @@ L'API répond sur http://localhost:8080/actuator/health
 | `POST /api/games` | Ajoute un jeu |
 | `GET /api/library?page=0&size=20` | Ma collection, triée par titre |
 | `POST /api/library` | Range un jeu dans ma collection |
+| `PUT /api/library/{id}/progress` | Change le statut, la note et le temps de jeu |
 | `DELETE /api/library/{id}` | Retire un jeu de ma collection |
 
 >Sans connexion, l'API répond 401, sauf pour créer un compte et se connecter.

@@ -12,6 +12,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+
 @Service
 @Transactional(readOnly = true)
 public class LibraryService {
@@ -48,11 +50,24 @@ public class LibraryService {
     }
 
     /**
-     * Answers "not found" for the entry of someone else, so that its existence stays unknown
+     * No save needed: Hibernate writes the changes at the end of the transaction
      */
     @Transactional
+    public LibraryEntryResponse updateProgress(String username, Long id, ProgressRequest request) {
+        LibraryEntry entry = getEntry(username, id);
+        entry.updateProgress(request.status(), request.rating(), request.hoursPlayed(), LocalDate.now());
+        return LibraryEntryResponse.from(entry);
+    }
+
+    @Transactional
     public void remove(String username, Long id) {
-        LibraryEntry entry = libraryEntryRepository.findByIdAndUserUsername(id, username).orElseThrow(LibraryEntryNotFoundException::new);
-        libraryEntryRepository.delete(entry);
+        libraryEntryRepository.delete(getEntry(username, id));
+    }
+
+    /**
+     * Answers "not found" for the entry of someone else, so that its existence stays unknown
+     */
+    private LibraryEntry getEntry(String username, Long id) {
+        return libraryEntryRepository.findByIdAndUserUsername(id, username).orElseThrow(LibraryEntryNotFoundException::new);
     }
 }

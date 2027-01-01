@@ -26,7 +26,12 @@ export interface LibraryEntry {
   game: Game;
   platform: Platform;
   status: Status;
+  rating: number | null;
+  hoursPlayed: number | null;
+  finishedOn: string | null;
 }
+
+export type Progress = Pick<LibraryEntry, 'status' | 'rating' | 'hoursPlayed'>;
 
 export interface LibraryEntryRequest {
   gameId: number;

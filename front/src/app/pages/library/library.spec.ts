@@ -28,6 +28,9 @@ describe('Library', () => {
         game: { id, title, releaseDate: null, imageUrl: null },
         platform: 'PLAYSTATION',
         status: 'TO_PLAY',
+        rating: null,
+        hoursPlayed: null,
+        finishedOn: null,
       })),
       page: { size: 20, number: pageNumber, totalElements: titles.length, totalPages },
     });
@@ -85,5 +88,30 @@ describe('Library', () => {
 
     await answer(0, ['Celeste']);
     expect(page.querySelector('li h2')?.textContent).toBe('Celeste');
+  });
+
+  //------------------------------------------------------------------------------------------------------------
+  it('updates the line with the answer of the API, without loading the page again', async () => {
+    await answer(0, ['Celeste']);
+
+    click('Modifier Celeste');
+    page.querySelector<HTMLSelectElement>('#progress-status')!.value = 'FINISHED';
+    page.querySelector('#progress-status')!.dispatchEvent(new Event('change'));
+    click('Enregistrer');
+    http.expectOne({ method: 'PUT', url: '/api/library/0/progress' }).flush({
+      id: 0,
+      game: { id: 0, title: 'Celeste', releaseDate: null, imageUrl: null },
+      platform: 'PLAYSTATION',
+      status: 'FINISHED',
+      rating: 9,
+      hoursPlayed: 12,
+      finishedOn: '2027-01-01',
+    });
+    fixture.detectChanges();
+
+    expect(page.querySelector('app-progress-form')).toBeNull();
+    expect(page.querySelector('li')?.textContent).toContain('terminé');
+    expect(page.querySelector('li')?.textContent).toContain('9/10');
+    expect(page.querySelector('li')?.textContent).toContain('12 h');
   });
 });

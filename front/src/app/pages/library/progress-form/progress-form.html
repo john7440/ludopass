@@ -1,0 +1,56 @@
+<form [formGroup]="form" (ngSubmit)="save(hoursField)" novalidate>
+  @if (failed()) {
+    <p class="alert alert-danger" role="alert">
+      Les changements n'ont pas été enregistrés. Réessayez dans un instant
+    </p>
+  }
+
+  <div class="row g-3">
+    <div class="col-sm-4">
+      <label class="form-label" for="progress-status">Statut</label>
+      <select #firstField class="form-select" id="progress-status" formControlName="status">
+        @for (option of statuses; track option[0]) {
+          <option [value]="option[0]">{{ option[1] }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="col-sm-4">
+      <label class="form-label" for="progress-rating">Note sur 10</label>
+      <select class="form-select" id="progress-rating" formControlName="rating">
+        <option value="">Pas de note</option>
+        @for (rating of ratings; track rating) {
+          <option [value]="rating">{{ rating }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="col-sm-4">
+      <label class="form-label" for="progress-hours">Temps de jeu (heures)</label>
+      <input
+        #hoursField
+        class="form-control"
+        id="progress-hours"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        formControlName="hoursPlayed"
+        aria-describedby="progress-hours-error"
+        [class.is-invalid]="form.controls.hoursPlayed.invalid"
+        [attr.aria-invalid]="form.controls.hoursPlayed.invalid"
+      />
+      <p class="invalid-feedback" id="progress-hours-error">
+        @if (form.controls.hoursPlayed.invalid) {
+          Un nombre entier, de 0 à 99999
+        }
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-3">
+    <button class="btn btn-accent btn-sm" type="submit" [attr.aria-disabled]="saving()">
+      {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+    </button>
+    <button class="btn btn-link btn-sm" type="button" (click)="cancelled.emit()">Annuler</button>
+  </div>
+</form>
