@@ -25,16 +25,16 @@ class GameTableTest {
     private JdbcClient jdbcClient;
 
     @Test
-    @DisplayName("insert - accepts several games without a RAWG id")
-    void insert_ShouldAcceptSeveralGamesWithoutRawgId() {
+    @DisplayName("insert - accepts several games without a IGDB id")
+    void insert_ShouldAcceptSeveralGamesWithoutIgdbId() {
         insert("Celeste", null);
         insert("Hades", null);
         assertThat(jdbcClient.sql("SELECT count(*) FROM game").query(Long.class).single()).isEqualTo(2);
     }
 
     @Test
-    @DisplayName("insert - refuses the same RAWG id twice")
-    void insert_ShouldRefuseDuplicateRawgId() {
+    @DisplayName("insert - refuses the same IGDB id twice")
+    void insert_ShouldRefuseDuplicateIgdbId() {
         insert("Celeste", 1);
         assertThatThrownBy(() -> insert("Celeste", 1)).isInstanceOf(DataIntegrityViolationException.class);
     }
@@ -52,7 +52,7 @@ class GameTableTest {
         assertThatThrownBy(() -> insert(title, null)).isInstanceOf(DataIntegrityViolationException.class);
     }
 
-    private void insert(String title, Integer rawgId) {
-        jdbcClient.sql("INSERT INTO game (title, rawg_id) VALUES (?, ?)").param(title).param(rawgId).update();
+    private void insert(String title, Integer igdbId) {
+        jdbcClient.sql("INSERT INTO game (title, igdb_id) VALUES (?, ?)").param(title).param(igdbId).update();
     }
 }
