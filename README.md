@@ -52,7 +52,7 @@ L'API répond sur http://localhost:8080/actuator/health
 | `GET /api/games?page=0&size=20` | Liste paginée, triée par titre |
 | `GET /api/games/{id}` | Un jeu |
 | `POST /api/games` | Ajoute un jeu |
-| `GET /api/library?page=0&size=20` | Ma collection, triée par titre |
+| `GET /api/library?status=PLAYING&platform=PC&title=zelda&sort=RATING&page=0&size=20` | Ma collection, filtrée et triée (`TITLE`, `RATING` ou `ADDED`) |
 | `POST /api/library` | Range un jeu dans ma collection |
 | `PUT /api/library/{id}/progress` | Change le statut, la note et le temps de jeu |
 | `DELETE /api/library/{id}` | Retire un jeu de ma collection |
