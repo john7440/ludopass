@@ -12,3 +12,11 @@
 - **Bloqué** : inscription impossible sur RAWG, remplacé par IGDB (décision 0002)
 - **Appris** : essayer avec de vraies données a montré des jeux de fans dans la recherche, ce que les tests ne voyaient pas (issue 34)
 - **Suite** : dashboard, test e2e, audit et Docker pour la v1.0
+
+
+## 2 janvier 2027
+
+- **Fait** : dashboard, test e2e, audit, limite des essais de connexion (issue 38) et recherche améliorée pour avoir les jeux officiel en 1er(issue 34)
+- **Bloqué** : j'avais Caffeine déclaré en `runtime`, donc invisible à la compilation. Et IGDB refusait le premier filtre, alors que le test était vert : il vérifiait le texte envoyé, pas la réponse
+- **Appris** : compter un essai de connexion avant de vérifier le mot de passe, sinon des essais simultanés passent. Et regarder les vraies données avant de choisir : le type d'IGDB ne suffit pas, le nombre de votes oui
+- **Suite** : Docker Compose (issue 16), puis la v1.0.0 (note: je suis largement en avance sur mon planning)
