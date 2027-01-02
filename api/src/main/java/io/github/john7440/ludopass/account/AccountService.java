@@ -15,10 +15,12 @@ public class AccountService implements UserDetailsService {
 
     private final AppUserRepository appUserRepository;
     private final PasswordEncoder passwordEncoder;
+    private final LoginAttempts loginAttempts;
 
-    public AccountService(AppUserRepository appUserRepository, PasswordEncoder passwordEncoder) {
+    public AccountService(AppUserRepository appUserRepository, PasswordEncoder passwordEncoder, LoginAttempts loginAttempts) {
         this.appUserRepository = appUserRepository;
         this.passwordEncoder = passwordEncoder;
+        this.loginAttempts = loginAttempts;
     }
 
     /**
@@ -28,7 +30,9 @@ public class AccountService implements UserDetailsService {
     public AccountResponse register(RegisterRequest request) {
         AppUser user = new AppUser(request.username(), passwordEncoder.encode(request.password()));
         try {
-            return new AccountResponse(appUserRepository.save(user).getUsername());
+            AppUser saved = appUserRepository.save(user);
+            loginAttempts.forget(saved.getUsername());
+            return new AccountResponse(saved.getUsername());
         } catch (DataIntegrityViolationException exception) {
             throw new UsernameTakenException();
         }
