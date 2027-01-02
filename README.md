@@ -76,6 +76,14 @@ npm start
 
 L'application est sur http://localhost:4200
 
+Le parcours principal est aussi testé dans un vrai navigateur, avec une base vide et un faux IGDB. 
+> Il faut d'abord arrêter l'API et le front, car le test utilise les mêmes ports
+
+```
+cd front
+npx playwright install chromium
+npm run e2e
+```
 
 ## Lancer les tests
 
@@ -88,7 +96,7 @@ cd api
 
 ```
 cd front
-npx prettier --check src
+npx prettier --check src e2e playwright.config.mjs
 npm test -- --watch=false
 ```
 
