@@ -20,6 +20,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.List;
+
 /**
  * Checks the accounts from the HTTP request to the database
  */
@@ -91,6 +93,39 @@ class AccountControllerTest {
         login("inconnu", PASSWORD).andExpect(status().isUnauthorized());
     }
 
+    //-------------------------------------------------------------------------------------
+    @Test
+    @DisplayName("login - blocks after five failures, even with the right password or an unknown name")
+    void login_ShouldBlockAfterFiveFailures() throws Exception {
+        register("cookie", PASSWORD);
+
+        for (String username : List.of("cookie", "personne")) {
+            failFiveTimes(username);
+            login(username, PASSWORD).andExpect(status().isTooManyRequests());
+        }
+    }
+
+    //-------------------------------------------------------------------------------------
+    @Test
+    @DisplayName("login - starts to count again after a success")
+    void login_ShouldCountAgainAfterSuccess() throws Exception {
+        register("lou", PASSWORD);
+        login("lou", "un-autre-mot-de-passe").andExpect(status().isUnauthorized());
+        login("lou", PASSWORD).andExpect(status().isNoContent());
+
+        failFiveTimes("lou");
+    }
+
+    //-------------------------------------------------------------------------------------
+    @Test
+    @DisplayName("register - forgets the failures made before the account existed")
+    void register_ShouldForgetFailures() throws Exception {
+        failFiveTimes("carole");
+        register("carole", PASSWORD).andExpect(status().isCreated());
+
+        login("carole", PASSWORD).andExpect(status().isNoContent());
+    }
+
     //--------------------------------------------------------
     @Test
     @DisplayName("anonymous - cannot read the games")
@@ -114,5 +149,11 @@ class AccountControllerTest {
 
     private ResultActions login(String username, String password) throws Exception {
         return mockMvc.perform(post("/api/login").with(csrf()).param("username", username).param("password", password));
+    }
+
+    private void failFiveTimes(String username) throws Exception {
+        for (int i = 0; i < 5; i++) {
+            login(username, "un-autre-mot-de-passe").andExpect(status().isUnauthorized());
+        }
     }
 }

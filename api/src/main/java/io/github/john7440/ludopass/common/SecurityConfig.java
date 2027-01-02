@@ -1,5 +1,8 @@
 package io.github.john7440.ludopass.common;
 
+import io.github.john7440.ludopass.account.LoginAttemptFilter;
+import io.github.john7440.ludopass.account.LoginAttempts;
+
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,6 +17,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.HttpStatusAccessDeniedHandler;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
  * Everything needs an account, except creating one, signing in and the health check
@@ -22,7 +26,7 @@ import org.springframework.security.web.authentication.logout.HttpStatusReturnin
 public class SecurityConfig {
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, LoginAttempts loginAttempts) {
         return http.authorizeHttpRequests(requests -> requests
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/accounts").permitAll()
@@ -30,9 +34,12 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 // The token travels in a cookie that Angular reads and sends back in a header
                 .csrf(CsrfConfigurer::spa)
+                .addFilterBefore(new LoginAttemptFilter(loginAttempts), UsernamePasswordAuthenticationFilter.class)
                 .formLogin(login -> login
                         .loginProcessingUrl("/api/login")
-                        .successHandler((request, response, user) -> response.setStatus(204))
+                        .successHandler((request, response, user) -> {
+                            loginAttempts.forget(user.getName());
+                            response.setStatus(204);})
                         .failureHandler((request, response, error) -> response.setStatus(401)))
                 .logout(logout -> logout
                         .logoutUrl("/api/logout")
