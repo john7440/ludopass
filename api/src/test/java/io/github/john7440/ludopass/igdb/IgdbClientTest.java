@@ -106,8 +106,8 @@ class IgdbClientTest {
     @Test
     @DisplayName("response - converts the date and the image, which can be missing")
     void response_ShouldConvertGame() {
-        IgdbGameResponse game = IgdbGameResponse.from(new IgdbGame(1, "Pokémon", 825465600L, new IgdbGame.Cover("co1")));
-        IgdbGameResponse noImage = IgdbGameResponse.from(new IgdbGame(2, "a".repeat(201), null, null));
+        IgdbGameResponse game = IgdbGameResponse.from(new IgdbGame(1, "Pokémon", 825465600L, new IgdbGame.Cover("co1"), null));
+        IgdbGameResponse noImage = IgdbGameResponse.from(new IgdbGame(2, "a".repeat(201), null, null,null));
 
         assertThat(game.releaseDate()).isEqualTo("1996-02-28");
         assertThat(game.imageUrl()).isEqualTo("https://images.igdb.com/igdb/image/upload/t_cover_big/co1.jpg");

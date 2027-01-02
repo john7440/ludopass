@@ -23,7 +23,7 @@ public class IgdbClient {
 
     private static final String TOKEN_URL = "https://id.twitch.tv/oauth2/token";
     private static final String GAMES_URL = "https://api.igdb.com/v4/games";
-    private static final String FIELDS = "fields name, first_release_date, cover.image_id; ";
+    private static final String FIELDS = "fields name, first_release_date, cover.image_id, total_rating_count; ";
     // Note: Mods (5) and forks (12) are made by fans
     private static final String OFFICIAL = "where version_parent = null & game_type != (5,12); ";
 
@@ -49,7 +49,7 @@ public class IgdbClient {
         if (text.isEmpty()) {
             return List.of();
         }
-        return ask("search \"" + text + "\"; " + FIELDS + OFFICIAL + "limit 20;");
+        return ask("search \"" + text + "\"; " + FIELDS + OFFICIAL + "limit 100;");
     }
 
     public Optional<IgdbGame> findById(int id) {
