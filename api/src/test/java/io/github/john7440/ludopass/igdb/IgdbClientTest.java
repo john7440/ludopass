@@ -69,6 +69,17 @@ class IgdbClientTest {
         igdbClient.search("zelda\"; limit 500;");
     }
 
+    //---------------------------------------------------------
+    @Test
+    @DisplayName("search - leaves out the mods made by fans")
+    void search_ShouldLeaveOutMods() {
+        expectToken("token-1");
+        expectGames("token-1").andExpect(content().string(containsString("game_type != (5,12)")))
+                .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
+
+        igdbClient.search("zelda");
+    }
+
     //-------------------------------------------------------------------------
     @Test
     @DisplayName("search - asks for a new token when IGDB refuses the old one")
