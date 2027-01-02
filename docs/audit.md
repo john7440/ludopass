@@ -34,12 +34,13 @@ axe-core ne trouve qu'une partie des problèmes. Le parcours au clavier en a mon
 | Mot de passe divulgué | Haché avec bcrypt, jamais renvoyé ni écrit dans les logs |
 | Secret IGDB divulgué | Côté API seulement, absent de Git |
 | Dépendance vulnérable | Alertes Dependabot et `npm audit` : 0 vulnérabilité trouvée|
+| Mots de passe essayés à la chaîne | 5 essais par nom, puis 15 minutes de blocage |
 
 ### Ce qui reste
 
 | Limite | Décision |
 | --- | --- |
-| Les essais de connexion ne sont pas limités | Une issue |
+| Les essais sont comptés par nom, pas par adresse IP | Accepté : quelqu'un peut bloquer le compte d'un autre pendant 15 minutes, mais pas y entrer |
 | La page peut être affichée dans le cadre d'un autre site | En-tête à ajouter avec le serveur web (issue 16) |
 | Le cookie n'est pas réservé au HTTPS | À régler avec le serveur web (issue 16) |
 | Une image peut venir de n'importe quelle adresse | Accepté : un joueur peut saisir l'adresse de son image, et une image n'exécute rien |
