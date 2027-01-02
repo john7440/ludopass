@@ -59,4 +59,18 @@ describe('App', () => {
     expect(TestBed.inject(Router).url).toBe('/connexion');
     expect(page.querySelector('header')?.textContent).not.toContain('jonathan');
   });
+
+
+  //-------------------------------------------------------------------------
+  it('moves the focus to the content of a new page, not after a filter', async () => {
+    const { page } = await open('/nowhere');
+    const link = page.querySelector<HTMLElement>('nav a')!;
+
+    link.focus();
+    await TestBed.inject(Router).navigateByUrl('/nowhere?page=2');
+    expect(document.activeElement).toBe(link);
+
+    await TestBed.inject(Router).navigateByUrl('/elsewhere');
+    expect(document.activeElement).toBe(page.querySelector('main'));
+  });
 });

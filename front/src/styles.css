@@ -13,7 +13,8 @@
 }
 
 /* Le focus doit toujours se voir au clavier */
-:focus-visible {
+:focus-visible,
+.btn:focus-visible {
   outline: 3px solid var(--ludo-accent);
   outline-offset: 2px;
 }
