@@ -29,6 +29,11 @@ describe('Login', () => {
   });
 
   //----------------------------------------------------------
+  it('tells to wait after too many tries', () => {
+    expect(sendWithAnswer(429)).toContain('15 minutes');
+  });
+
+  //----------------------------------------------------------
   it('tells that the API is down', () => {
     expect(sendWithAnswer(504)).toContain('Connexion impossible');
   });

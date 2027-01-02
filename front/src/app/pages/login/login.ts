@@ -38,12 +38,20 @@ export class Login {
       next: () => this.router.navigateByUrl('/'),
       error: (response: HttpErrorResponse) => {
         this.sending.set(false);
-        this.error.set(
-          response.status === 401
-            ? 'Nom ou mot de passe incorrect'
-            : "Connexion impossible. L'API est peut-être arrêtée, réessayez dans un instant",
-        );
+        this.error.set(this.messageOf(response.status));
       },
     });
+  }
+
+  //------------------helper-------------------
+  private messageOf(status: number): string {
+    switch (status) {
+      case 401:
+        return 'Nom ou mot de passe incorrect';
+      case 429:
+        return "Trop d'essais. Réessayez dans 15 minutes";
+      default:
+        return "Connexion impossible. L'API est peut-être arrêtée, réessayez dans un instant";
+    }
   }
 }
