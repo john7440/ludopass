@@ -60,6 +60,7 @@ L'API répond sur http://localhost:8080/actuator/health
 | `POST /api/library` | Range un jeu dans ma collection |
 | `PUT /api/library/{id}/progress` | Change le statut, la note et le temps de jeu |
 | `DELETE /api/library/{id}` | Retire un jeu de ma collection |
+| `GET /api/dashboard` | Mes chiffres : jeux par statut, temps, note moyenne, jeux terminés par mois |
 
 >Sans connexion, l'API répond 401, sauf pour créer un compte et se connecter.
 
