@@ -60,7 +60,6 @@ describe('App', () => {
     expect(page.querySelector('header')?.textContent).not.toContain('jonathan');
   });
 
-
   //-------------------------------------------------------------------------
   it('moves the focus to the content of a new page, not after a filter', async () => {
     const { page } = await open('/nowhere');

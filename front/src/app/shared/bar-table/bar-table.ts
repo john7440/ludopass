@@ -13,7 +13,6 @@ export interface Bar {
   imports: [RouterLink],
   selector: 'app-bar-table',
   templateUrl: './bar-table.html',
-  styleUrl: './bar-table.css',
 })
 export class BarTable {
   readonly caption = input.required<string>();

@@ -24,8 +24,10 @@ export default defineConfig({
       timeout: 180_000,
     },
     {
-      command: 'npm start',
+      // La version de production, pour vérifier aussi ce qui change à la construction
+      command: 'npm start -- --configuration production',
       url: 'http://localhost:4200',
+      timeout: 120_000,
     },
   ],
 });
