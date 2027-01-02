@@ -1,0 +1,55 @@
+<h1 class="mb-4">Tableau de bord</h1>
+
+@if (dashboard.isLoading()) {
+  <p role="status">Chargement du tableau de bord…</p>
+} @else if (dashboard.error()) {
+  <div class="alert alert-danger" role="alert">
+    <p>Impossible de charger le tableau de bord. L'API est peut-être arrêtée</p>
+    <button class="btn btn-danger" type="button" (click)="dashboard.reload()">Réessayer</button>
+  </div>
+} @else if (dashboard.value(); as data) {
+  @if (total() === 0) {
+    <p>Votre collection est vide. Ajoutez un premier jeu pour voir vos chiffres.</p>
+    <a class="btn btn-accent" routerLink="/catalogue/rechercher">Ajouter un jeu</a>
+  } @else {
+    <dl class="row g-3 mb-4">
+      <div class="col-sm-4">
+        <dt class="fw-normal text-body-secondary">Jeux</dt>
+        <dd class="h2 mb-0">{{ total() | number }}</dd>
+      </div>
+      <div class="col-sm-4">
+        <dt class="fw-normal text-body-secondary">Temps de jeu</dt>
+        <dd class="h2 mb-0">{{ data.hoursPlayed | number }} h</dd>
+      </div>
+      <div class="col-sm-4">
+        <dt class="fw-normal text-body-secondary">Note moyenne</dt>
+        <dd class="h2 mb-0">
+          @if (data.averageRating !== null) {
+            {{ data.averageRating | number: '1.0-1' }}/10
+          } @else {
+            Aucune note
+          }
+        </dd>
+      </div>
+    </dl>
+
+    <div class="row gx-4 gy-5">
+      <section class="col-lg-6">
+        <h2 class="h4">Jeux par statut</h2>
+        <app-bar-table caption="Jeux par statut" labelTitle="Statut" [bars]="statusBars()" />
+      </section>
+
+      <section class="col-lg-6">
+        <h2 class="h4">Jeux terminés sur un an</h2>
+        @if (finishedInYear() === 0) {
+          <p>Aucun jeu terminé depuis un an.</p>
+        } @else {
+          <app-bar-table caption="Jeux terminés sur un an" labelTitle="Mois" [bars]="monthBars()" />
+        }
+        <p class="small text-body-secondary mt-2">
+          Un jeu ajouté directement comme terminé n'a pas de date de fin : il n'est pas compté ici
+        </p>
+      </section>
+    </div>
+  }
+}

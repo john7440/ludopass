@@ -1,0 +1,30 @@
+<table class="w-100">
+  <caption class="visually-hidden">
+    {{
+      caption()
+    }}
+  </caption>
+  <thead class="visually-hidden">
+    <tr>
+      <th scope="col">{{ labelTitle() }}</th>
+      <th scope="col">Nombre de jeux</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (bar of bars(); track bar.label) {
+      <tr>
+        <th class="label fw-normal" scope="row">
+          @if (bar.query) {
+            <a routerLink="/" [queryParams]="bar.query">{{ bar.label }}</a>
+          } @else {
+            {{ bar.label }}
+          }
+        </th>
+        <td class="value">{{ bar.value }}</td>
+        <td class="w-100" aria-hidden="true">
+          <div class="bar" [style.width.%]="(bar.value / max()) * 100"></div>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

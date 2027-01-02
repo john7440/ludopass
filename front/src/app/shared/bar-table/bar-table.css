@@ -1,0 +1,16 @@
+.label {
+  padding: 0.35rem 1rem 0.35rem 0;
+  white-space: nowrap;
+}
+
+.value {
+  padding-right: 0.75rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  height: 1rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--ludo-accent);
+}

@@ -6,6 +6,12 @@ import { sessionGuard } from './account/session-guard';
 export const routes: Routes = [
   { path: '', component: Library, title: 'LudoPass', canActivate: [sessionGuard] },
   {
+    path: 'tableau-de-bord',
+    loadComponent: () => import('./pages/dashboard/dashboard').then((file) => file.Dashboard),
+    title: 'Tableau de bord - LudoPass',
+    canActivate: [sessionGuard],
+  },
+  {
     path: 'catalogue',
     loadComponent: () => import('./pages/catalog/catalog').then((file) => file.Catalog),
     title: 'Catalogue - LudoPass',
