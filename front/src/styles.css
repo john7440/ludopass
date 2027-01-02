@@ -13,7 +13,8 @@
 }
 
 /* Le focus doit toujours se voir au clavier */
-:focus-visible {
+:focus-visible,
+.btn:focus-visible {
   outline: 3px solid var(--ludo-accent);
   outline-offset: 2px;
 }
@@ -43,4 +44,21 @@ main:focus {
 
 .game-form {
   max-width: 36rem;
+}
+
+.bar-table .label {
+  padding: 0.35rem 1rem 0.35rem 0;
+  white-space: nowrap;
+}
+
+.bar-table .value {
+  padding-right: 0.75rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-table .bar {
+  height: 1rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--ludo-accent);
 }

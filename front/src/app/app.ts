@@ -1,5 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Session } from './account/session';
 
 @Component({
@@ -13,6 +14,25 @@ export class App {
 
   protected readonly username = this.session.username;
   protected readonly logoutFailed = signal(false);
+
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('contenu');
+  private path: string | null = null;
+
+  constructor() {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event instanceof NavigationEnd) {
+        this.startFromContent(event.urlAfterRedirects.split('?')[0]);
+      }
+    });
+  }
+
+  /** On a new page, the keyboard and the screen readers start from the content. A filter is not a new page */
+  private startFromContent(path: string): void {
+    if (this.path !== null && this.path !== path) {
+      this.main().nativeElement.focus();
+    }
+    this.path = path;
+  }
 
   protected logout(): void {
     this.logoutFailed.set(false);
