@@ -37,7 +37,7 @@ public class TestLudopassApiApplication {
      */
     private static class FakeIgdbClient extends IgdbClient {
 
-        private static final IgdbGame CELESTE = new IgdbGame(26226, "Celeste", 1516838400L, null);
+        private static final IgdbGame CELESTE = new IgdbGame(26226, "Celeste", 1516838400L, null, null);
 
         FakeIgdbClient() {
             super(RestClient.builder(), "", "");

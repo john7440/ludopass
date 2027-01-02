@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -35,7 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class IgdbControllerTest {
 
-    private static final IgdbGame CELESTE = new IgdbGame(26226, "Celeste", 1516838400L, new IgdbGame.Cover("co3byy"));
+    private static final IgdbGame CELESTE = new IgdbGame(26226, "Celeste", 1516838400L, new IgdbGame.Cover("co3byy"),null);
 
     @Autowired
     private MockMvc mockMvc;
@@ -65,6 +66,17 @@ class IgdbControllerTest {
                 .andExpect(jsonPath("$[0].title").value("Celeste"));
 
         verify(igdbClient, times(1)).search("celeste");
+    }
+
+    //-------------------------------------------------------------------------
+    @Test
+    @DisplayName("GET - shows the exact title first, then the games with the most votes")
+    void search_ShouldShowKnownGamesFirst() throws Exception {
+        when(igdbClient.search("pokemon ryen")).thenReturn(List.of(game("Pokemon Topaz", null),
+                game("Pokemon Snap", 256), game("Pokemon Ryen", null), game("Pokemon Red", 612)));
+
+        mockMvc.perform(get("/api/igdb/games").param("title", "pokemon ryen"))
+                .andExpect(jsonPath("$[*].title", contains("Pokemon Ryen", "Pokemon Red", "Pokemon Snap", "Pokemon Topaz")));
     }
 
     //-------------------------------------------------------------------------
@@ -103,5 +115,10 @@ class IgdbControllerTest {
         when(igdbClient.findById(1)).thenReturn(Optional.empty());
 
         mockMvc.perform(post("/api/igdb/games/1").with(csrf())).andExpect(status().isNotFound());
+    }
+
+    //-----------------helpers--------------------------------
+    private static IgdbGame game(String name, Integer votes) {
+        return new IgdbGame(1, name, null, null, votes);
     }
 }

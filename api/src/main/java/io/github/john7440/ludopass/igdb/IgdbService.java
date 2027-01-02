@@ -8,6 +8,7 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -15,6 +16,8 @@ import java.util.List;
  */
 @Service
 public class IgdbService {
+
+    private static final int MAX_RESULTS = 20;
 
     private final IgdbClient igdbClient;
     private final GameRepository gameRepository;
@@ -24,9 +27,15 @@ public class IgdbService {
         this.gameRepository = gameRepository;
     }
 
+    /**
+     * The exact title first, then the games with the most votes: most fan games have none
+     */
     @Cacheable(cacheNames = "igdb-search", key = "#title.strip().toLowerCase()")
     public List<IgdbGameResponse> search(String title) {
-        return igdbClient.search(title).stream().map(IgdbGameResponse::from).toList();
+        Comparator<IgdbGame> knownFirst = Comparator
+                .comparing((IgdbGame game) -> !game.name().equalsIgnoreCase(title.strip()))
+                .thenComparing(Comparator.comparing(IgdbGame::votes).reversed());
+        return igdbClient.search(title).stream().sorted(knownFirst).limit(MAX_RESULTS).map(IgdbGameResponse::from).toList();
     }
 
     /**
